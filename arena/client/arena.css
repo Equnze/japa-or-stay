@@ -52,6 +52,11 @@ body.arena-open { overflow: hidden; }
 .ar-hero h1 { font-family: var(--font-display, system-ui); font-weight: 800; font-size: clamp(30px, 6vw, 52px); line-height: 1.02; margin: 0 0 8px; letter-spacing: -.02em; }
 .ar-hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--a-gold2), var(--a-gold) 50%, #FF9E57); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ar-hero p { margin: 0; color: var(--a-muted); max-width: 640px; }
+.ar-home-hero { display: grid; gap: 12px; margin-block: 12px; padding: clamp(16px, 4vw, 32px); border: 1px solid var(--a-line); border-radius: 20px; background: linear-gradient(100deg, #07130ef5 16%, #07130ee0 62%, #07130e91), url('./japa/lagos.webp') center 53% / cover, var(--a-bg); }
+.ar-home-hero h1 { margin: 0; }
+.ar-home-hero p, .ar-home-record { color: #e2eae2; font-size: 14px; }
+.ar-home-hero strong { color: var(--a-gold2); }
+.ar-home-grid .ar-tile > span:not(.ic):not(.count) { font-size: 14px; }
 .ar-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .ar-grid.two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .ar-tile { text-align: left; cursor: pointer; color: inherit; font: inherit; display: flex; flex-direction: column; gap: 6px; min-height: 112px; position: relative; overflow: hidden; }
@@ -89,6 +94,22 @@ button.ar-item:hover { background: var(--a-panel2); }
 .ar-seg button[aria-pressed=true] { background: var(--a-gold); color: #1B1405; border-color: var(--a-gold); }
 .ar-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .ar-check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--a-gold); }
+.ar-challenge-heading { border-radius: 14px; border: 1px solid var(--a-line); padding: 16px; background: linear-gradient(105deg, #07130ef7, #07130ed9), url('./japa/lagos.webp') center 46% / cover, var(--a-bg); }
+.ar-challenge-heading > span { color: var(--a-gold2); font-size: 14px; }
+.ar-challenge-heading h2 { font-size: clamp(26px, 5vw, 38px); margin-block: 3px; }
+.ar-challenge-heading p { margin: 0; color: var(--a-muted); }
+.ar-config-group { display: grid; gap: 12px; min-inline-size: 0; margin: 0; padding: 12px; border-radius: 14px; border: 1px solid var(--a-line); background: #07130e40; }
+.ar-config-group legend { padding-inline: 6px; font: 700 17px var(--font-display, system-ui); }
+.ar-challenge-form .ar-field { min-width: 0; }
+.ar-challenge-form .ar-field > span, .ar-challenge-form small, .ar-challenge-form .ar-seg button { font-size: 14px; }
+.ar-challenge-form .ar-seg button { min-height: 44px; min-width: 44px; }
+.ar-challenge-form .ar-check { min-height: 44px; }
+.ar-challenge-form summary { width: fit-content; min-height: 44px; padding-block: 10px; }
+.ar-format-note { border-inline-start: 3px solid var(--a-gold); border-radius: 8px; padding: 10px 12px; background: #f3b53a14; }
+.ar-format-note strong { color: var(--a-gold2); }
+.ar-format-note p { margin: 4px 0 0; font-size: 14px; }
+.ar-format-summary { font-weight: 700; }
+@media (max-width: 480px) { .ar-challenge-form .cols { grid-template-columns: minmax(0, 1fr); } }
 .ar-code { font: 700 26px var(--font-num, monospace); letter-spacing: .16em; color: var(--a-gold2); }
 .ar-err { color: var(--a-bad); font-weight: 600; }
 .ar-note { background: rgba(132, 149, 255, .12); border: 1px solid rgba(132, 149, 255, .35); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
@@ -159,8 +180,12 @@ button.ar-item:hover { background: var(--a-panel2); }
 .ar-card .ar-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .ar-card .ar-tag { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, .08); color: var(--a-muted); }
 .ar-card .ar-tag.j { color: var(--a-japa); } .ar-card .ar-tag.s { color: var(--a-stay); } .ar-card .ar-tag.neg { color: var(--a-bad); }
-.ar-blocks { height: 10px; border-radius: 9px; background: rgba(255, 255, 255, .1); overflow: hidden; }
-.ar-blocks i { display: block; height: 100%; background: linear-gradient(90deg, var(--a-japa), var(--a-gold)); transition: width .3s; }
+.ar-time-budget { display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--a-line); background: rgba(0, 0, 0, .25); font-size: 14px; }
+.ar-time-budget .ar-row2 { justify-content: space-between; gap: 4px 10px; }
+.ar-time-budget b { font: 700 18px var(--font-num, monospace); color: var(--a-gold2); }
+.ar-blocks { display: grid; grid-template-columns: repeat(var(--block-total), minmax(0, 1fr)); gap: 3px; }
+.ar-blocks i { height: 13px; border-radius: 3px; border: 1px solid var(--a-line); background: var(--a-panel); }
+.ar-blocks i.available { background: linear-gradient(var(--a-gold2), var(--a-gold)); border-color: var(--a-gold2); }
 .ar-event { position: relative; overflow: hidden; }
 .ar-event .ar-who { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--a-gold2); font-weight: 700; }
 .ar-event h3 { font-family: var(--font-display, system-ui); font-size: 22px; margin: 4px 0 8px; }
@@ -225,6 +250,9 @@ button.ar-item:hover { background: var(--a-panel2); }
 @keyframes ar-shimmer { to { background-position: -200% 0; } }
 .lookbtn.arenabtn { background: linear-gradient(180deg, #FFD777, #F3B53A); color: #1B1405; border-color: #E0A21C; font-weight: 700; }
 @media (max-width: 600px) {
+  .ar-home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ar-home-grid .ar-tile { overflow-wrap: anywhere; }
+  .ar-top .ar-btn.sm { min-height: 44px; padding-inline: 8px; }
   .ar-top .brand small { display: none; }
   .ar-lrow { grid-template-columns: 38px 38px minmax(0, 1fr) auto; gap: 8px; padding: 9px; }
   .ar-rank { width: 36px; height: 36px; font-size: 14px; }
