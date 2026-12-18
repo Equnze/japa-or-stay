@@ -317,6 +317,43 @@ a.btn { color: #1B1405; }
 .card:focus-visible, button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }
 /* the illustrated scenes and portraits keep their own colours; give them a soft frame on the dark page */
 .scene { box-shadow: 0 0 0 1px var(--line); }
+.weekly-board { gap: 14px; }
+.weekly-hero { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; color: #f7f3e8; background: #10221a; }
+.weekly-hero > .scene, .weekly-skyline { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+.weekly-skyline { background-position: center 45%; background-size: cover; }
+.weekly-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #07130e72, #07130ef5 82%); }
+.weekly-hero .label { color: #e1e9df; font-size: 14px; letter-spacing: .04em; }
+.weekly-hero-body { padding: 56px 12px 12px; display: grid; gap: 9px; }
+.weekly-hero-body h2 { font-size: clamp(22px, 5vw, 29px); overflow-wrap: anywhere; text-wrap: wrap; }
+.weekly-hero-body .me { align-items: center; }
+.weekly-hero-body .tag { margin: 0; font-size: 14px; color: #ffdc88; background: #332a14; white-space: normal; }
+.weekly-hero-body .lookbtn { color: #f7f3e8; background: #18291f; border-color: #789182; }
+.weekly-board #weekly-wardrobe, .weekly-board .resolve, .weekly-board .track, .weekly-board .money > div, .weekly-board .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px; min-width: 0; }
+.weekly-board .money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.weekly-board .money > div:first-child { grid-column: 1 / -1; }
+.weekly-board .money .label, .weekly-board .resolve .label { font-size: 14px; letter-spacing: .04em; }
+.weekly-board .money .num { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.weekly-board .money > div:first-child .num { font-size: clamp(25px, 6vw, 34px); }
+.weekly-board .stats { gap: 7px; }
+.weekly-board .stat { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; font-size: 14px; }
+.weekly-board .stat .v { font-size: 14px; }
+.weekly-board .stat .bar { grid-column: 1 / -1; }
+.weekly-board .clout-value { font-family: var(--font-num); grid-column: 1 / -1; overflow-wrap: anywhere; }
+.weekly-board .resolve { gap: 10px; }
+.weekly-board .ends { font-size: 14px; }
+.weekly-board .tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.weekly-board .track h3, .weekly-board .track ul { font-size: 14px; }
+.weekly-board .track li { display: grid; grid-template-columns: 11px minmax(0, 1fr); align-items: baseline; overflow-wrap: anywhere; }
+.weekly-board .track li.note { display: block; }
+.weekly-board .track li.ok::before { content: '✓'; width: auto; height: auto; border: 0; background: none; color: var(--good); font-weight: 800; }
+.track-count { display: block; color: var(--muted); font: 600 14px var(--font-num); margin-block: 3px 7px; }
+@media (min-width: 500px) {
+  .weekly-hero-body { padding: 78px 15px 15px; }
+  .weekly-board .money { grid-template-columns: 1.3fr 1fr .85fr; }
+  .weekly-board .money > div:first-child { grid-column: auto; }
+}
+@media (max-width: 350px) { .weekly-board .tracks { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .weekly-board .bar i, .weekly-board .meter b { transition: none; } }
 </style>
 
 <div class="wrap">
@@ -2528,19 +2565,30 @@ let wardrobeOpen = false;
 const app = document.getElementById('app');
 
 function statBar(key, v) {
-  return `<div class="stat"><span>${t(key)}</span><span class="bar" role="meter" aria-label="${t(key)}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i class="${v < 25 ? 'low' : ''}" style="width:${v}%"></i></span><span class="v">${v}</span></div>`;
+  return `<div class="stat"><span>${t(key)}</span><span class="v" aria-hidden="true">${v}</span><span class="bar" role="meter" aria-label="${t(key)}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i class="${v < 25 ? 'low' : ''}" style="width:${v}%"></i></span></div>`;
+}
+function weeklyChecklist(side, title, items) {
+  const done = items.filter(([complete]) => complete).length;
+  return `<div class="track ${side}"><h3>${title}</h3><span class="track-count">${done}/${items.length} ${LANG === 'pg' ? 'don do' : 'done'}</span>
+    <ul>${items.map(([complete, text]) => `<li class="${complete ? 'ok' : ''}" aria-label="${esc(`${text} — ${complete ? 'complete' : 'not complete'}`)}">${esc(text)}</li>`).join('')}</ul></div>`;
 }
 function board() {
   const pofNaira = POF_USD * S.fx;
+  const city = S.abroad ? 'north' : S.region;
+  const week = Math.min(S.week, lastWeek());
   return `
-  <section class="panel" aria-label="Status">
-    ${scene(S.abroad ? 'north' : S.region)}
-    <div class="row between">
-      <div class="me">${playerFace()}<div><span class="label">${t('week')} ${Math.min(S.week, lastWeek())} of ${lastWeek()} · ${month()}${S.abroad ? ` · ${weeksAbroad()} weeks abroad` : ''}</span><h2>${esc(S.name)} in ${S.abroad ? 'Northland' : REG().name}</h2></div></div>
-      <span class="tag">${TRAITS[S.trait].name}${S.job ? ' · employed' : ''}${S.streetSmart ? ' · Street Smart' : ''}</span>
+  <section class="panel weekly-board" aria-label="${LANG === 'pg' ? 'Your week' : 'Weekly status'}">
+    <div class="weekly-hero">
+      <div aria-hidden="true">${scene(city)}<div class="weekly-skyline" style="background-image:url('./japa/${city}.webp')"></div></div>
+      <div class="weekly-hero-body">
+        <div class="me">${playerFace()}<div><span class="label">${t('week')} ${week} of ${lastWeek()} · ${month()}${S.abroad ? ` · ${weeksAbroad()} weeks abroad` : ''}</span><h2>${esc(S.name)} in ${S.abroad ? 'Northland' : REG().name}</h2></div></div>
+        <div class="row between">
+          <span class="tag">${TRAITS[S.trait].name}${S.job ? ' · employed' : ''}${S.streetSmart ? ' · Street Smart' : ''}</span>
+          ${S.phase !== 'end' ? `<button type="button" class="lookbtn wardrobe-control" data-act="wardrobe" aria-expanded="${wardrobeOpen}" ${wardrobeOpen ? 'aria-controls="weekly-wardrobe"' : ''}>${LANG === 'pg' ? 'Change cloth' : 'Wardrobe'}</button>` : ''}
+        </div>
+      </div>
     </div>
-    ${S.phase !== 'end' ? `<div class="looks"><button type="button" class="lookbtn wardrobe-control" data-act="wardrobe" aria-expanded="${wardrobeOpen}" ${wardrobeOpen ? 'aria-controls="weekly-wardrobe"' : ''}>${LANG === 'pg' ? 'Change cloth' : 'Wardrobe'}</button></div>
-    ${wardrobeOpen ? `<div id="weekly-wardrobe">${fabricPicker(avOf(S), 'wear')}</div>` : ''}` : ''}
+    ${S.phase !== 'end' && wardrobeOpen ? `<div id="weekly-wardrobe">${fabricPicker(avOf(S), 'wear')}</div>` : ''}
     <div class="money">
       ${S.abroad ? `<div><span class="label">${t('cashAb')}</span><span class="num big">${usd(S.usd)}</span></div>
       <div><span class="label">${t('homeAcct')}</span><span class="num big">${naira(S.money)}</span></div>`
@@ -2553,7 +2601,7 @@ function board() {
     ${S.abroad && S.abroad.strikes > 0 ? `<div class="note neg">Visa warnings: ${S.abroad.strikes} of 3. A third warning cancels your visa.</div>` : ''}
     ${S.build ? `<div class="note">Shop reputation ${S.build.rep}/100 · ${S.build.staff} staff · ${S.build.lease ? 'main shop lease paid' : 'renting the shop'}${S.build.loanWeeks ? ` · bank loan: ${S.build.loanWeeks} weeks left` : ''}${S.build.supplier ? ` · owe supplier ${naira(S.build.supplier)}` : ''}</div>` : ''}
     <div class="stats">${['energy', 'mood', 'health', 'family', 'community'].map(k => statBar(k, S[k])).join('')}
-      <div class="stat"><span>${t('clout')}</span><span class="num" style="font-size:13px">${S.clout.toLocaleString()} fans</span><span></span></div>
+      <div class="stat"><span>${t('clout')}</span><span class="clout-value">${S.clout.toLocaleString()} fans</span></div>
     </div>
     <div class="resolve">
       <span class="label">${t('resolve')}</span>
@@ -2575,18 +2623,18 @@ function board() {
         <li class="${S.abroad.remitted >= 3000 ? 'ok' : ''}">Remittance Hero: sent home ${usd(S.abroad.remitted)} of $3,000</li>
       </ul></div>
     </div>` : S.build ? buildTracks() : `<div class="tracks">
-      <div class="track j"><h3>${t('jtrack')}</h3><ul>
-        <li class="${S.passport ? 'ok' : ''}">International passport</li>
-        <li class="${S.ielts >= 6.5 ? 'ok' : ''}">English test 6.5${S.ielts ? ` (best ${S.ielts})` : ''}</li>
-        <li class="${S.offer ? 'ok' : ''}">Sponsored job offer</li>
-        <li class="${S.usd >= POF_USD ? 'ok' : ''}">Proof of funds ${usd(POF_USD)} (≈${naira(pofNaira)})</li>
-      </ul></div>
-      <div class="track s"><h3>${t('strack')}</h3><ul>
-        <li class="${S.job ? 'ok' : ''}">Steady job</li>
-        <li class="${S.biz >= 6 ? 'ok' : ''}">Business level 6 (now ${S.biz})</li>
-        <li class="${S.money >= price(1200000) ? 'ok' : ''}">${naira(price(1200000))} for a shop lease</li>
-        <li class="${S.community >= 60 ? 'ok' : ''}">Community 60+</li>
-      </ul></div>
+      ${weeklyChecklist('j', t('jtrack'), [
+        [S.passport, 'International passport'],
+        [S.ielts >= 6.5, `English test 6.5${S.ielts ? ` (best ${S.ielts})` : ''}`],
+        [S.offer, 'Sponsored job offer'],
+        [S.usd >= POF_USD, `Proof of funds ${usd(POF_USD)} (≈${naira(pofNaira)})`]
+      ])}
+      ${weeklyChecklist('s', t('strack'), [
+        [S.job, 'Steady job'],
+        [S.biz >= 6, `Business level 6 (now ${S.biz})`],
+        [S.money >= price(1200000), `${naira(price(1200000))} for a shop lease`],
+        [S.community >= 60, 'Community 60+']
+      ])}
     </div>`}
   </section>`;
 }

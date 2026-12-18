@@ -24,3 +24,17 @@ test('classic weekly game restores a tailored look from the existing save', () =
   assert.match(restored('wardrobeOpen = true; board()'), /id="weekly-wardrobe"/)
   assert.match(restored('board()'), /data-act="wear" data-k="outfit" data-v="satin" aria-pressed="true"/)
 })
+
+test('weekly status uses the active city and recalculates both checklists', () => {
+  const { run } = game.loadGame()
+  const first = run("S = newState('Ada', 'enugu', 'hustler', AV_SKINS[2], 'custom'); board()")
+  assert.match(first, /Ada in Enugu/)
+  assert.match(first, /japa\/enugu\.webp/)
+  assert.match(first, /₦200,000/)
+  assert.match(first, /aria-label="Energy" aria-valuenow="80"/)
+  assert.match(first, /0\/4 done/)
+  const progressed = run('S.passport = true; S.community = 65; board()')
+  assert.equal((progressed.match(/1\/4 done/g) || []).length, 2)
+  assert.match(progressed, /International passport — complete/)
+  assert.match(progressed, /Community 60\+ — complete/)
+})
