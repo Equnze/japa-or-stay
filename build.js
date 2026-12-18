@@ -1,29 +1,26 @@
 // Builds the website for Cloudflare Pages.
-// Input:  japa-or-stay.html (the game, also published as a claude.ai artifact) + the files in site/
-// Output: dist/index.html (a full web page with share-preview tags) + icons and preview image.
+// Builds the Vite redesign at / and the classic game at /japa-or-stay.html.
+// Adds share metadata, install icons, and an offline cache for the deployed site.
 // Cloudflare Pages settings: build command `node build.js`, output directory `dist`.
 // Set SITE_URL in Cloudflare (Settings > Variables) if the site lives somewhere other than the default below.
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { build } from 'vite';
+import arenaEngine from './arena/build-engine.js';
 
+const root = fileURLToPath(new URL('.', import.meta.url));
 const SITE_URL = (process.env.SITE_URL || 'https://japa-or-stay.pages.dev').replace(/\/$/, '');
 // the preview image URL changes when the picture does, so WhatsApp, X and Facebook fetch the new one instead of a cached copy
-const OG_V = crypto.createHash('sha1').update(fs.readFileSync(path.join(__dirname, 'site', 'og-image.png'))).digest('hex').slice(0, 8);
-const root = __dirname;
+const OG_V = crypto.createHash('sha1').update(fs.readFileSync(path.join(root, 'site', 'og-image.png'))).digest('hex').slice(0, 8);
 const out = path.join(root, 'dist');
 
 const title = 'Japa or Stay';
 const desc = 'Leave Nigeria or build at home? A free Naija life-sim game: two years, one choice. Plays in your browser in English or Pidgin, and works offline after your first visit.';
 const imgAlt = 'Japa or Stay: a snowy Northland street above a Lagos skyline, with the question "Leave Nigeria or build at home?"';
 
-const head = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="${desc}">
-<meta name="theme-color" content="#07130E">
+const head = `
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${title}">
 <meta property="og:title" content="${title}: leave Nigeria or build at home?">
@@ -50,31 +47,14 @@ const head = `<!doctype html>
   // Offline support: the service worker keeps a copy of the game on the device after the first visit.
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 </script>
-<style>
-  :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  body { margin: 0; font: 14px system-ui, sans-serif; }
-  html { background: #07130E; }
-  img { max-width: 100%; }
-  [hidden] { display: none !important; }
-</style>
-</head>
-<body>
 `;
 
-fs.rmSync(out, { recursive: true, force: true });
-fs.mkdirSync(out);
+await build({ root, build: { emptyOutDir: true } });
+arenaEngine.writeEngine(root);
 const game = fs.readFileSync(path.join(root, 'japa-or-stay.html'), 'utf8');
-// Multiplayer Arena (website only: the claude.ai artifact has no server). The rules, the turn runner and the screens are
-// inlined so the Arena opens offline like the rest of the game. The server engine is generated from the same game file.
-require('./arena/build-engine.js').writeEngine(root);
-const arenaFile = f => fs.readFileSync(path.join(root, 'arena', f), 'utf8');
-const arena = `<style>${arenaFile('client/arena.css')}</style>
-<div id="arena-root" hidden></div>
-<script>${arenaFile('shared/rules.js')}</script>
-<script>${arenaFile('shared/turn.js')}</script>
-<script>${arenaFile('client/arena.js')}</script>`;
-const html = head + game + '\n' + arena + '\n</body>\n</html>\n';
-fs.writeFileSync(path.join(out, 'index.html'), html);
+const homepage = path.join(out, 'index.html');
+const html = fs.readFileSync(homepage, 'utf8').replace('</head>', `${head}</head>`);
+fs.writeFileSync(homepage, html);
 for (const f of fs.readdirSync(path.join(root, 'site'))) fs.copyFileSync(path.join(root, 'site', f), path.join(out, f));
 
 // Web app manifest: lets players "Add to Home Screen" and open the game full-screen like an app.
@@ -97,8 +77,11 @@ fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
 
 // Service worker: caches the game so it opens and plays with no internet after the first visit.
 // The cache name changes with every build, so players get the newest version next time they are online.
-const files = ['/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
-const version = crypto.createHash('sha1').update(html).digest('hex').slice(0, 10);
+const builtAssets = folder => fs.readdirSync(path.join(out, folder)).sort().map(file => `/${folder}/${file}`);
+const files = ['/', '/japa-or-stay.html', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', ...builtAssets('assets'), ...builtAssets('japa')];
+const digest = crypto.createHash('sha1').update(html);
+for (const file of files.slice(1)) digest.update(fs.readFileSync(path.join(out, file.slice(1))));
+const version = digest.digest('hex').slice(0, 10);
 const fontCss = (game.match(/https:\/\/fonts\.googleapis\.com\/css2\?[^"']+/) || [''])[0].replace(/&amp;/g, '&');
 fs.writeFileSync(path.join(out, 'sw.js'), `// Generated by build.js. Offline cache for Japa or Stay.
 const CACHE = 'jos-${version}';
@@ -127,7 +110,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+    for (const key of await caches.keys()) if (key.startsWith('jos-') && key !== CACHE) await caches.delete(key);
     await self.clients.claim();
   })());
 });
@@ -143,11 +126,12 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       try {
         const res = await fetch(req);
-        // only the game page itself is kept for offline play (not invite pages or anything else)
-        if (url.pathname === '/' && res.ok) (await caches.open(CACHE)).put('/', res.clone());
+        if (res.ok && (url.pathname === '/' || url.pathname === '/japa-or-stay.html')) {
+          await (await caches.open(CACHE)).put(url.pathname, res.clone());
+        }
         return res;
       } catch (e) {
-        return (await caches.match('/')) || Response.error();
+        return (await caches.match(url.pathname)) || (await caches.match('/')) || Response.error();
       }
     })());
     return;

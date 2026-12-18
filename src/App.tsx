@@ -218,10 +218,10 @@ function CityPick({ player, set, t, start, back }: { player: Player; set: (p: Pl
     <div className="flex flex-wrap gap-3 mt-5"><Btn onClick={back}><Icon name="left" size={17} /> {t('Edit character', 'Change your look')}</Btn><Btn kind="primary" onClick={start}>{t('Start in', 'Start for')} {cities[player.city].name} <Icon name="arrow" size={17} /></Btn></div>
   </>
 }
-function Home({ t, game, play, resume }: { t: Translate; game: Game; play: () => void; resume: () => void }) {
+function Home({ t, game, demo, play, resume }: { t: Translate; game: Game; demo: boolean; play: () => void; resume: () => void }) {
   const [index, setIndex] = useState(0)
   return <><PageTitle kicker="THE NAIJA LIFE SIM" title="Japa or Stay" subtitle={t('Two years. Two roads. One life that’s yours to live.', 'Two years. Two roads. Na your life to live.')} />
-    <Scene city={index} className="home-scene"><div className="scene-content"><span className="scene-badge"><Icon name="pin" size={15} /> {cities[index].name} <span>·</span> {cities[index].weather}</span><h2>{t('Leave or build at home?', 'You go japa or you go stay?')}</h2><p>{cities[index].detail}</p><div className="flex flex-wrap gap-2 mt-5"><Btn kind="primary" onClick={play}>{t('Start a new life', 'Start new life')} <Icon name="arrow" size={17} /></Btn><Btn kind="glass" onClick={resume}>{t('Continue', 'Continue')} · W{game.week}</Btn></div></div></Scene>
+    <Scene city={index} className="home-scene"><div className="scene-content"><span className="scene-badge"><Icon name="pin" size={15} /> {cities[index].name} <span>·</span> {cities[index].weather}</span><h2>{t('Leave or build at home?', 'You go japa or you go stay?')}</h2><p>{cities[index].detail}</p><div className="flex flex-wrap gap-2 mt-5"><Btn kind="primary" onClick={play}>{t('Start a new life', 'Start new life')} <Icon name="arrow" size={17} /></Btn><Btn kind="glass" onClick={resume}>{demo ? t('Play the demo', 'Try the demo') : t('Continue your life', 'Continue your life')} · W{game.week}</Btn></div></div></Scene>
     <div className="carousel"><button className="icon-button" aria-label="Previous skyline" onClick={() => setIndex(i => (i + 4) % 5)}><Icon name="left" /></button><div>{cities.map((c, i) => <button key={c.id} className="button plain" aria-pressed={index === i} onClick={() => setIndex(i)}>{c.name}</button>)}</div><button className="icon-button" aria-label="Next skyline" onClick={() => setIndex(i => (i + 1) % 5)}><Icon name="chevron" /></button></div>
   </>
 }
@@ -318,7 +318,7 @@ async function shareText(text: string) {
 function App() {
   const [game, setGame] = useState(() => readStore('run', newGame(defaultPlayer, true)))
   const [demo, setDemo] = useState(() => readStore('demo', true))
-  const [view, setView] = useState<View>(() => location.hash === '#arena' ? 'arena' : game.phase === 'end' ? 'end' : game.phase === 'settle' ? 'settle' : 'life')
+  const [view, setView] = useState<View>(() => location.hash === '#arena' ? 'arena' : 'home')
   const [pg, setPg] = useState(() => readStore('pidgin', false))
   const [light, setLight] = useState(() => readStore('light', false))
   const [sound, setSound] = useState(() => readStore('sound', false))
@@ -452,7 +452,7 @@ function App() {
               </aside>
             </div>
           </>}
-          {view === 'home' && <Home t={t} game={game} play={begin} resume={() => navigate('life')} />}
+          {view === 'home' && <Home t={t} game={game} demo={demo} play={begin} resume={() => navigate('life')} />}
           {view === 'creator' && <Creator player={draft} set={setDraft} t={t} next={() => navigate('city')} />}
           {view === 'city' && <CityPick player={draft} set={setDraft} t={t} start={start} back={() => navigate('creator')} />}
           {view === 'bank' && <Banker game={game} t={t} change={change} open={() => setPopup('flow')} notify={notify} />}

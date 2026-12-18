@@ -30,9 +30,10 @@ react(),
           if (!context.filename.endsWith('/japa-or-stay.html')) return html
           const read = (file: string) => fs.readFileSync(path.resolve('arena', file), 'utf8')
           return {
-            html,
+            html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>${html}</body></html>`,
             tags: [
               { tag: 'style', children: read('client/arena.css'), injectTo: 'head' },
+              { tag: 'a', attrs: { href: context.server?.config.base ?? (process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : '/'), style: 'display:flex;align-items:center;justify-content:center;min-height:44px;background:#0a1912;color:#ffd777;font-weight:700;text-decoration:underline' }, children: 'Explore the new 2.5D homepage →', injectTo: 'body-prepend' },
               { tag: 'div', attrs: { id: 'arena-root', hidden: true }, injectTo: 'body' },
               ...['shared/rules.js', 'shared/turn.js', 'client/arena.js'].map(file => ({
                 tag: 'script', children: read(file), injectTo: 'body' as const,
