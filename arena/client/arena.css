@@ -362,3 +362,5 @@ button.ar-item:hover { background: var(--a-panel2); }
 @media (max-width: 480px) { .ar-page-head { padding-top: 92px; } .ar-scene.ar-band { height: 150px; } }
 #arena-root.calm .ar-item, #arena-root.calm .ar-stat, #arena-root.calm .ar-code { transform: none !important; }
 @media (prefers-reduced-motion: reduce) { .ar-item, .ar-stat, .ar-code { transform: none !important; } }
+#arena-root .face.av { background: none; }
+.ar-pod.p1 .face.av { filter: drop-shadow(0 12px 12px #000a) drop-shadow(0 0 14px rgba(243, 181, 58, .7)); }

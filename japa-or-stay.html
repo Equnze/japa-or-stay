@@ -613,6 +613,20 @@ details.eg[open] .eg-body { animation: rise-in .35s cubic-bezier(.2, .8, .2, 1) 
 @media (prefers-reduced-motion: reduce) {
   .page-band img.hero-photo, .endings .end, .share .pic, .soc a, .dstats div, details.eg { transform: none !important; }
 }
+
+/* ---------- 2.5D avatar: head breaks the rim, lit gold rim, depth parallax, breathing and blinking (looks only) ---------- */
+.face.av { border-radius: 0 !important; box-shadow: none !important; overflow: visible; filter: drop-shadow(0 6px 6px #0008); }
+.face.av .av-fig, .face.av .av-disc { transition: transform .3s ease-out; }
+.face.av .av-fig { transform: translate(calc(var(--px, 0px) * -.3), calc(var(--py, 0px) * -.2)); }
+.face.av .av-disc { transform: translate(calc(var(--px, 0px) * .12), calc(var(--py, 0px) * .08)); }
+.face.av .av-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: av-breathe 4.2s ease-in-out infinite; }
+.face.av .av-eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: av-blink 5.5s infinite; }
+.face.av:hover .av-breathe { animation-duration: 1.6s; }
+.weekly-hero .me .face.av { width: 86px; height: 86px; margin-top: -14px; filter: drop-shadow(0 14px 12px #000b) drop-shadow(0 0 18px #f3b53a33); }
+@keyframes av-breathe { 50% { transform: scale(1.018, 1.026); } }
+@keyframes av-blink { 0%, 95%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+@media (prefers-reduced-motion: reduce) { .face.av .av-breathe, .face.av .av-eyes { animation: none; } .face.av .av-fig, .face.av .av-disc { transform: none; } }
+#arena-root.calm .face.av .av-breathe, #arena-root.calm .face.av .av-eyes { animation: none; }
 </style>
 
 <div class="wrap">
@@ -2438,14 +2452,17 @@ function avatar(a, cls = '') {
   const hat = hats[head] || ['', ''];
   const label = esc(a.label || 'Your avatar');
   return `<svg class="face av ${cls}" viewBox="0 0 100 100" role="img" aria-label="${label}">
-    <defs><clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath>
+    <defs><clipPath id="${id}c"><circle cx="50" cy="62" r="38"/></clipPath><clipPath id="${id}k"><circle cx="50" cy="62" r="38"/><rect width="100" height="62"/></clipPath>
+    <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".45" stop-color="#d99a2b"/><stop offset="1" stop-color="#3a2a10"/></linearGradient>
+    <radialGradient id="${id}f" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
     <radialGradient id="${id}s" cx="42%" cy="34%" r="72%"><stop offset="0" stop-color="${lt}"/><stop offset=".55" stop-color="${sk}"/><stop offset="1" stop-color="${shade(sk, -0.14)}"/></radialGradient>
     <radialGradient id="${id}b" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
     <linearGradient id="${id}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".12"/><stop offset="1" stop-color="#000000" stop-opacity=".24"/></linearGradient>
     <pattern id="${id}h" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="${hc}"/><circle cx="1" cy="1" r=".55" fill="${hl}" opacity=".55"/><circle cx="2.4" cy="2.3" r=".4" fill="${hl}" opacity=".35"/></pattern>
     <pattern id="${id}p" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${oc}"/><circle cx="6" cy="6" r="3.3" fill="${acc}"/><circle cx="6" cy="6" r="1.5" fill="${oc}"/><path d="M0 0 L1.6 1.6 L0 3.2 Z M12 0 L10.4 1.6 L12 3.2Z M0 12 L1.6 10.4 L0 8.8Z M12 12 L10.4 10.4 L12 8.8Z" fill="${acc}" opacity=".8"/></pattern></defs>
     ${fabricDefs[material] ? `<defs>${fabricDefs[material]}</defs>` : ''}
-    <g clip-path="url(#${id}c)"><rect width="100" height="100" fill="var(--portrait-bg)"/><rect width="100" height="100" fill="url(#${id}b)"/>
+    <g class="av-disc"><circle cx="50" cy="62" r="38" fill="var(--portrait-bg)"/><circle cx="50" cy="62" r="38" fill="url(#${id}b)"/><ellipse cx="50" cy="98" rx="36" ry="15" fill="url(#${id}f)" clip-path="url(#${id}c)"/></g>
+    <g class="av-fig"><g class="av-breathe" clip-path="url(#${id}k)"><g transform="translate(50 100) scale(1.13) translate(-50 -100)">
     ${covered ? '' : (back[hair] || '')}${hat[0]}
     <path d="M42.4 56 V80 H57.6 V56Z" fill="${dk}"/>
     ${f && tailoredFabric(a) ? `<path d="${bodyPath}" fill="${sk}"/>` : ''}
@@ -2454,8 +2471,10 @@ function avatar(a, cls = '') {
     ${ears}<path d="${headPath}" fill="url(#${id}s)"/>
     <ellipse cx="46" cy="31" rx="7" ry="3" fill="#fff" opacity=".07"/>
     ${covered ? '' : (front[hair] || '')}
-    ${cheeks}${both(browS)}${eye}${M(eye)}${nose}${beard}${mouth}
-    ${hat[1]}${glasses}${rings}${necklace}</g></svg>`;
+    ${cheeks}${both(browS)}<g class="av-eyes" style="animation-delay:-${UID % 7}s">${eye}${M(eye)}</g>${nose}${beard}${mouth}
+    ${hat[1]}${glasses}${rings}${necklace}</g></g></g>
+    <circle class="av-rim" cx="50" cy="62" r="37.3" fill="none" stroke="url(#${id}r)" stroke-width="1.8"/>
+    <path d="M15.5 49 A36.5 36.5 0 0 1 37 28" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`;
 }
 function photoFace(o, cls) {
   const id = 'f' + (++UID), dim = o.dim || 0; // dim: 0 happy, 1 okay, 2 stressed (drains the colour a little)
