@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { actions, asset, avatarName, cities, clamp, dailyEvent, dailyNumber, defaultPlayer, endGame, eventFor, events, fabrics, finishWeek, genders, hairs, milestones, money, newGame, outfits, paths, readStore, skins, sources, stats, tailoredLook, traits, transaction, useAction, visa, writeStore, type Game, type LifeEvent, type Memory, type Player, type Result } from './game'
+import { actions, asset, avatarName, cities, clamp, dailyEvent, dailyNumber, defaultPlayer, endGame, eventFor, events, fabrics, finishWeek, genders, hairs, milestones, money, newGame, outfits, paths, readStore, skins, sources, stats, tailoredLook, timeOfDay, traits, transaction, upgradeTimeBudget, useAction, visa, WEEKLY_BLOCKS, writeStore, type Game, type LifeEvent, type Memory, type Player, type Result } from './game'
 import './style.css'
 
 const icons: Record<string, string> = {
@@ -26,8 +26,8 @@ function Avatar({ player, scores, className = '' }: { player: Player; scores?: n
     {scores && (scores[2] < 35 || scores[1] > 72) && <span className="figure-mood"><Icon name={scores[2] < 35 ? 'heart' : 'smile'} size={15} /></span>}
   </div>
 }
-function Scene({ city, blocks = 4, player, scores, children, className = '', flight = false }: { city: number; blocks?: number; player?: Player; scores?: number[]; children?: ReactNode; className?: string; flight?: boolean }) {
-  const place = cities[city], ref = useRef<HTMLDivElement>(null)
+function Scene({ city, blocks = WEEKLY_BLOCKS, player, scores, children, className = '', flight = false }: { city: number; blocks?: number; player?: Player; scores?: number[]; children?: ReactNode; className?: string; flight?: boolean }) {
+  const place = cities[city], ref = useRef<HTMLDivElement>(null), light = timeOfDay(blocks)
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const tilt = (e: DeviceOrientationEvent) => {
@@ -49,11 +49,11 @@ function Scene({ city, blocks = 4, player, scores, children, className = '', fli
     e.currentTarget.style.setProperty('--py', `${((e.clientY - r.top) / r.height - .5) * 15}px`)
   }} onPointerLeave={e => { e.currentTarget.style.removeProperty('--px'); e.currentTarget.style.removeProperty('--py') }}>
     <Art name={place.id} className="scene-image" alt={place.detail} />
-    <div className="scene-night" style={{ opacity: blocks <= 1 ? .4 : blocks <= 3 ? .18 : 0 }} />
+    <div className="scene-night" style={{ opacity: light === 'Night' ? .4 : light === 'Evening' ? .18 : 0 }} />
     <svg className="scene-life" viewBox="0 0 800 340" preserveAspectRatio="none" aria-hidden="true">
       {city === 0 && <><path id="bridge-driving" d="M346 117 Q522 153 708 284" fill="none" /><g fill="#ffd777"><rect x="-5" y="-3" width="10" height="5" rx="1.8" /><animateMotion dur="13s" rotate="auto" repeatCount="indefinite"><mpath href="#bridge-driving" /></animateMotion></g></>}
       {city === 0 || city === 2 ? <g className="birds" fill="none" stroke="#f9dfad" strokeWidth="1.4"><path d="M0 4q4-5 8 0 4-5 8 0m12 7q3-4 6 0 3-4 6 0m-3-10q3-4 6 0 3-4 6 0" /></g> : null}
-      {blocks <= 2 && [0, 1, 2, 3, 4].map(i => <circle key={i} className="city-light" cx={545 + i * 49} cy={115 + (i % 3) * 32} r={2 + i % 2} fill="#ffd777" style={{ animationDelay: `${i / 3}s` }} />)}
+      {light !== 'Day' && [0, 1, 2, 3, 4].map(i => <circle key={i} className="city-light" cx={545 + i * 49} cy={115 + (i % 3) * 32} r={2 + i % 2} fill="#ffd777" style={{ animationDelay: `${i / 3}s` }} />)}
     </svg>
     {[1, 3, 4].includes(city) && <div className="weather" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} style={css({ '--x': `${i * 17 % 100}%`, '--delay': `${-i * .34}s`, '--dur': `${city === 3 ? .8 + i % 4 * .15 : 4 + i % 5}s` })} />)}</div>}
     <div className="scene-shade" />
@@ -128,7 +128,11 @@ function WahalaCard({ game, t, go }: { game: Game; t: Translate; go: () => void 
 function ActionPanel({ game, t, act, end }: { game: Game; t: Translate; act: (i: number) => void; end: () => void }) {
   return <section className="panel actions-panel">
     <div className="panel-heading action-heading"><div><h2>{t('Make your moves', 'Make your moves')}</h2><p className="muted">{t('Tap an action or drag a time block onto it.', 'Tap wetin you wan do or drag time put am.')}</p></div>
-      <div className="blocks" aria-label={`${game.blocks} of 6 time blocks left`}><div className="flex items-center gap-1" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i key={i} className={i < game.blocks ? 'available' : ''} draggable={i < game.blocks} onDragStart={e => e.dataTransfer.setData('text/plain', 'time-block')} />)}</div><span><b>{game.blocks}</b> {t('time blocks left', 'time blocks remain')}</span></div></div>
+    </div>
+    <div className="blocks">
+      <div className="block-tokens" style={css({ '--block-total': WEEKLY_BLOCKS })} aria-hidden="true">{Array.from({ length: WEEKLY_BLOCKS }, (_, i) => <i key={i} className={i < game.blocks ? 'available' : ''} draggable={i < game.blocks} onDragStart={e => e.dataTransfer.setData('text/plain', 'time-block')} />)}</div>
+      <div className="flex flex-wrap justify-between gap-x-3" aria-live="polite"><span><b>{game.blocks}</b> {t(game.blocks === 1 ? 'time block left' : 'time blocks left', 'time blocks remain')}</span><span>{WEEKLY_BLOCKS - game.blocks} / {WEEKLY_BLOCKS} {t('used', 'don use')}</span></div>
+    </div>
     <div className="action-grid">
       {actions.map((a, i) => {
         const locked = i === 5 && (!visa[game.visa] || game.cash < visa[game.visa].cost)
@@ -354,7 +358,7 @@ function End({ game, t, fresh, share, notify }: { game: Game; t: Translate; fres
   return <><PageTitle kicker="04 / END" title={t('A life well played', 'You play this life well')} subtitle={t('Not a perfect life. Your life.', 'E no perfect. Na your own.')}/><Scene city={japa ? 4 : game.player.city} player={game.player} scores={game.stats} flight={japa} className="home-scene ending-hero"><div className="scene-content"><span className="scene-badge"><Icon name="flag" size={14} /> {place.name} · W{game.week}</span><h2>{game.player.name} {t('chose', 'choose')} {game.ending}.</h2><p className="mono">{money(game.cash)} {t('in the wallet', 'for wallet')}</p><div className="flex flex-wrap gap-2 mt-5"><Btn kind="primary" onClick={poster}><Icon name="share" size={17} /> {t('Download life card', 'Save life card')}</Btn><Btn kind="glass" onClick={() => { void share(summary).then(() => notify(t('Story ready to share.', 'Story ready to share.'))).catch(() => {}) }}>{t('Share summary', 'Share your gist')}</Btn></div></div></Scene><div className="mt-4"><StoryChart game={game} t={t} /></div><div className="mt-4"><Btn onClick={fresh}>{t('Start another life', 'Start another life')} <Icon name="arrow" size={17} /></Btn></div></>
 }
 function Help({ t, start }: { t: Translate; start: () => void }) {
-  const tips = [['Plan your start', 'Pick where you’ll live, how you look, and what you’re leaning toward.', 'Plan your start', 'Pick where you wan live, your look, and wetin dey your mind.'], ['Play the week', 'Spend six time blocks on actions. Tap a tile or drag a gold block onto it. Rest when energy drops.', 'Play the week', 'Use six blocks do your work. Tap tile or drag gold block put am. Rest when strength low.'], ['Expect wahala', 'End the week, then swipe or tap to answer the event. Food, rent, and debt can change your balance.', 'Wahala go come', 'Close week, then swipe or tap choose. Food, rent and gbese fit change your balance.'], ['Choose your road', 'After the Week 104 event, choose Stay or unlock Japa by finishing the four Embassy steps.', 'Choose your road', 'After Week 104, choose Stay or finish four Embassy steps make you fit Japa.']]
+  const tips = [['Plan your start', 'Pick where you’ll live, how you look, and what you’re leaning toward.', 'Plan your start', 'Pick where you wan live, your look, and wetin dey your mind.'], ['Play the week', `Spend ${WEEKLY_BLOCKS} time blocks on actions. Tap a tile or drag a gold block onto it. Rest when energy drops.`, 'Play the week', `Use ${WEEKLY_BLOCKS} blocks do your work. Tap tile or drag gold block put am. Rest when strength low.`], ['Expect wahala', 'End the week, then swipe or tap to answer the event. Food, rent, and debt can change your balance.', 'Wahala go come', 'Close week, then swipe or tap choose. Food, rent and gbese fit change your balance.'], ['Choose your road', 'After the Week 104 event, choose Stay or unlock Japa by finishing the four Embassy steps.', 'Choose your road', 'After Week 104, choose Stay or finish four Embassy steps make you fit Japa.']]
   return <><PageTitle kicker="THE PLAYBOOK" title={t('How to play', 'How to play')} subtitle={t('A little planning. A lot of improvising.', 'Plan small. Improvise plenty.')} /><section className="panel feature-panel max-w-3xl"><ol className="help-steps">{tips.map(([title, desc, pg, pd], i) => <li key={title}><span>0{i + 1}</span><div><h2>{t(title, pg)}</h2><p className="muted">{t(desc, pd)}</p></div></li>)}</ol><p className="muted">{t('Solo runs are saved on this device. Northland is fictional; this is not immigration or financial advice.', 'Solo game dey save for this device. Northland na fiction; no be immigration or money advice.')}</p><Btn kind="primary" onClick={start}>{t('Start a new life', 'Start new life')} <Icon name="arrow" size={17} /></Btn><a className="text-button" href={`${import.meta.env.BASE_URL}japa-or-stay.html`}>{t('Play the original game', 'Play the original game')} <Icon name="chevron" size={15} /></a></section></>
 }
 async function shareText(text: string) {
@@ -365,7 +369,7 @@ async function shareText(text: string) {
   if (!success) throw new Error('Clipboard is unavailable')
 }
 function App() {
-  const [game, setGame] = useState(() => readStore('run', newGame(defaultPlayer, true)))
+  const [game, setGame] = useState(() => upgradeTimeBudget(readStore('run', newGame(defaultPlayer, true))))
   const [demo, setDemo] = useState(() => readStore('demo', true))
   const [view, setView] = useState<View>(() => location.hash === '#arena' ? 'arena' : 'home')
   const [pg, setPg] = useState(() => readStore('pidgin', false))
@@ -381,6 +385,7 @@ function App() {
   const main = useRef<HTMLElement>(null), moved = useRef(false)
   const t: Translate = (en, pidgin) => pg ? pidgin : en
   const city = cities[game.player.city], year = game.week <= 52 ? 1 : 2, pct = Math.round(game.week / 104 * 100)
+  const daylight = timeOfDay(game.blocks)
   useEffect(() => { writeStore('run', game) }, [game])
   useEffect(() => { writeStore('demo', demo) }, [demo])
   useEffect(() => { writeStore('hall', hall) }, [hall])
@@ -495,7 +500,7 @@ function App() {
               <div className="life-main">
                 <Scene city={game.player.city} blocks={game.blocks} player={game.player} scores={game.stats} className="hero">
                   <div className="scene-content">
-                    <div className="hero-badges"><span className="scene-badge"><Icon name="pin" size={15} /> {city.name}, Nigeria</span><span className="scene-badge weather-badge"><Icon name={game.blocks <= 1 ? 'moon' : 'sun'} size={15} /> {game.blocks <= 1 ? 'Night' : game.blocks <= 3 ? 'Evening' : city.weather}</span></div>
+                    <div className="hero-badges"><span className="scene-badge"><Icon name="pin" size={15} /> {city.name}, Nigeria</span><span className="scene-badge weather-badge"><Icon name={daylight === 'Night' ? 'moon' : 'sun'} size={15} /> {daylight === 'Day' ? city.weather : daylight}</span></div>
                     <h2>{t(city.line, city.pg)}</h2><p>{t(`How far, ${game.player.name}? The city is yours today.`, `How far, ${game.player.name}? Na your city today.`)}</p>
                   </div>
                   <div className="hero-week"><div className="week-count"><span className={label}>{t('YOUR TWO YEARS', 'YOUR TWO YEARS')}</span><strong>Week {game.week} <span>of 104</span></strong></div><div className="hero-progress" role="progressbar" aria-label="Journey progress" aria-valuenow={game.week} aria-valuemax={104}><i style={{ width: `${pct}%` }} /></div><span className="scene-badge year-badge">YEAR {year}</span></div>

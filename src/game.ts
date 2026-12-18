@@ -36,7 +36,7 @@ export const avatarName = (player: Player) => tailoredLook(player)?.sprite ?? `a
 export type Memory = { week: number; title: string; text: string }
 export type Result = { player: Player; ending: 'Stay' | 'Japa'; week: number; cash: number }
 export type Game = {
-  player: Player; week: number; blocks: number; cash: number; stats: Scores; pull: number;
+  player: Player; week: number; blocks: number; blockLimit: number; cash: number; stats: Scores; pull: number;
   visa: number; savings: number; debt: number; payment: number; rentDue: number;
   ledger: Entry[]; history: { week: number; cash: number; stats: Scores }[]; memories: Memory[];
   event: string | null; lastEvent: string | null; phase: 'life' | 'settle' | 'end'; ending: Result['ending'] | null;
@@ -88,13 +88,20 @@ export const events: Record<string, LifeEvent> = {
 }
 export const money = (n: number) => `${n < 0 ? '−' : ''}₦${Math.abs(Math.round(n)).toLocaleString('en-NG')}`
 export const clamp = (n: number) => Math.min(100, Math.max(0, n))
+export const WEEKLY_BLOCKS = 21
+export function upgradeTimeBudget(game: Omit<Game, 'blockLimit'> & { blockLimit?: number }): Game {
+  if (game.blockLimit === WEEKLY_BLOCKS) return { ...game, blockLimit: WEEKLY_BLOCKS }
+  const used = Math.max(0, (game.blockLimit ?? 6) - game.blocks)
+  return { ...game, blockLimit: WEEKLY_BLOCKS, blocks: Math.max(0, WEEKLY_BLOCKS - used) }
+}
+export const timeOfDay = (blocks: number) => blocks <= WEEKLY_BLOCKS / 6 ? 'Night' : blocks <= WEEKLY_BLOCKS / 2 ? 'Evening' : 'Day'
 export const asset = (name: string) => `${import.meta.env.BASE_URL}japa/${name}.webp`
 export const defaultPlayer: Player = { name: 'Tobi', city: 0, path: 0, skin: 2, hair: 0, outfit: 0, gender: 'Male' }
 const opening = [74, 68, 81, 60, 53]
 export function newGame(player = defaultPlayer, demo = false): Game {
   const week = demo ? 37 : 1, cash = demo ? 1240000 : 180000
   return {
-    player, week, cash, blocks: demo ? 4 : 6, stats: demo ? [68, 62, 78, 55, 46] : opening,
+    player, week, cash, blocks: WEEKLY_BLOCKS, blockLimit: WEEKLY_BLOCKS, stats: demo ? [68, 62, 78, 55, 46] : opening,
     visa: demo ? 1 : 0, pull: demo ? 44 : [50, 29, 71][player.path], savings: demo ? 115000 : 0, debt: 0, payment: 0, rentDue: demo ? 39 : 4,
     ledger: demo ? [
       { week, label: 'Salary', amount: 120000 }, { week, label: 'Hustle', amount: 45000 }, { week, label: 'Business', amount: 20000 },
@@ -138,7 +145,7 @@ export function finishWeek(game: Game, i: number): Game {
   })
   const next = game.week === 104 ? 104 : game.week + 1
   return {
-    ...updated, stats, week: next, blocks: 6, event: null, lastEvent: game.event, debt: game.debt - repayment,
+    ...updated, stats, week: next, blocks: WEEKLY_BLOCKS, blockLimit: WEEKLY_BLOCKS, event: null, lastEvent: game.event, debt: game.debt - repayment,
     rentDue: game.event === 'rent' ? game.week + (i === 1 ? 13 : 2) : game.rentDue,
     phase: game.week === 104 ? 'settle' : 'life', pull: clamp(game.pull + choice.pull),
     history: [...game.history, { week: game.week, cash: updated.cash, stats }],
