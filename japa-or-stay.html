@@ -154,6 +154,11 @@ table.ledger tr.total td { border-bottom: 0; font-weight: 700; padding-top: 8px;
 .avopts .looks small.note { min-width: 46px; }
 .avopts .swatch { width: 28px; height: 28px; }
 .avtabs { align-self: flex-start; flex-wrap: wrap; }
+.wardrobe-control { min-height: 44px; font-size: 14px; }
+.fabric-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.fabric-options .lookbtn { display: flex; align-items: center; gap: 7px; text-align: left; border-radius: 12px; padding-inline: 8px; }
+.fabric-options i { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--line); flex: none; }
+.wardrobe-control:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 @media (max-width: 480px) { .avbuild { flex-direction: column; align-items: stretch; } .avprev { flex-direction: row; justify-content: center; } }
 .fx { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .fxc { font-family: var(--font-num); font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: var(--chip); color: var(--ink); white-space: nowrap; }
@@ -1998,13 +2003,27 @@ const AV_SKINS = ['#3A2315', '#4B2C1B', '#603923', '#77492D', '#91603A', '#AD7B5
 const AV_HAIRCOL = ['#15100D', '#3A2418', '#6B3A1F', '#B98A4A'];
 const AV_OUTCOL = [['#0E7A4C', '#E8A317'], ['#1F4E8C', '#F2C230'], ['#B3261E', '#F6E7C1'], ['#6B3FA0', '#F2C230'], ['#D9921A', '#1F4E8C'], ['#1E1C1A', '#D4A017'], ['#EDE8DD', '#1E7A4C']];
 const AV_OPTS = {
-  body: { f: 'Woman', m: 'Man' },
+  body: { f: 'Female', m: 'Male' },
   hair: { braids: 'Braids', locs: 'Locs', twists: 'Twists', afro: 'Afro', puff: 'Puff', cornrows: 'Cornrows', lowcut: 'Low cut', fade: 'Fade', bald: 'Bald' },
   head: { none: 'None', gele: 'Gele', fila: 'Fila', kufi: 'Kufi', hijab: 'Hijab', beanie: 'Beanie', cap: 'Cap' },
   outfit: { ankara: 'Ankara', shirt: 'Shirt', tee: 'T-shirt', kaftan: 'Kaftan' },
   extras: { glasses: 'Glasses', earrings: 'Earrings', beard: 'Beard', necklace: 'Necklace' }
 };
 const AV_DEFAULT = { body: 'f', skin: 2, hair: 'braids', hc: 0, head: 'none', outfit: 'ankara', oc: 0, glasses: false, earrings: true, beard: false, necklace: false };
+const AV_FABRICS = {
+  f: [
+    ['ankara', 'Ankara', 'repeating-linear-gradient(45deg,#a64625 0 4px,#e9ac45 4px 6px,#255843 6px 10px)'],
+    ['satin', 'Satin', 'linear-gradient(135deg,#511527,#c2526f,#711c3c)'],
+    ['aso-oke', 'Aso Oke', 'repeating-linear-gradient(135deg,#195d41 0 4px,#c7a650 4px 6px)']
+  ],
+  m: [
+    ['ankara', 'Ankara', 'repeating-linear-gradient(45deg,#194e38 0 4px,#e4a747 4px 6px)'],
+    ['linen', 'Linen', 'repeating-linear-gradient(90deg,#eadbc0 0 3px,#c5b18f 3px 4px)'],
+    ['adire', 'Adire', 'repeating-linear-gradient(135deg,#24477d 0 4px,#8ca9d4 4px 6px)']
+  ]
+};
+const fabricsFor = body => body === 'm' ? AV_FABRICS.m : AV_FABRICS.f;
+const tailoredFabric = a => fabricsFor(a.body).some(([key]) => key === a.outfit);
 // Old saves stored one "look" word and a skin colour: turn that into an avatar
 const LEGACY_LOOK = { short: { body: 'm', hair: 'lowcut', earrings: false }, braids: { body: 'f', hair: 'braids' }, gele: { body: 'f', hair: 'puff', head: 'gele' }, fila: { body: 'm', hair: 'lowcut', head: 'fila', earrings: false } };
 function avOf(st) {
@@ -2070,8 +2089,23 @@ function avatar(a, cls = '') {
   const headPath = f ? 'M31 42 C31 28 39 22 50 22 C61 22 69 28 69 42 C69 53 63.5 63.4 50 66 C36.5 63.4 31 53 31 42Z'
     : 'M30.4 42 C30.4 28 39 22 50 22 C61 22 69.6 28 69.6 42 C69.6 52 66.4 60.6 58.4 64.8 Q50 68 41.6 64.8 C33.6 60.6 30.4 52 30.4 42Z';
   const bodyPath = f ? 'M14 104 C15 84 28 74.5 41.5 72 Q50 75.5 58.5 72 C72 74.5 85 84 86 104Z' : 'M7 104 C9 82 25 72.5 40.5 71 Q50 74.5 59.5 71 C75 72.5 91 82 93 104Z';
+  const fitted = 'M23 104 Q27 98 29 91 L31 77 Q35 73 40 72 L44 83 Q50 79 56 83 L60 72 Q65 73 69 77 L71 91 Q73 98 77 104Z';
+  const satin = 'M22 104 Q31 95 34 83 L35 75 L38 74 L41 83 Q51 92 61 83 L64 74 L67 76 L67 87 Q70 99 78 104Z';
+  const woven = 'M20 104 Q31 99 32 89 L33 85 Q52 82 63 72 Q70 73 75 80 L70 93 Q71 99 79 104Z';
+  const material = tailoredFabric(a) ? a.outfit : (Object.hasOwn(AV_OPTS.outfit, a.outfit) ? a.outfit : 'ankara');
+  const silhouette = f ? ({ ankara: fitted, satin, 'aso-oke': woven }[material] || bodyPath) : bodyPath;
+  const fabricDefs = {
+    satin: `<linearGradient id="${id}t" x2="90%" y2="65%"><stop stop-color="${ocd}"/><stop offset=".48" stop-color="${ocl}"/><stop offset=".58" stop-color="${oc}"/><stop offset="1" stop-color="${ocd}"/></linearGradient>`,
+    'aso-oke': `<pattern id="${id}t" width="7" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)"><rect width="7" height="6" fill="${oc}"/><path d="M0 1h7M0 3h7" stroke="${acc}" stroke-width=".7"/><path d="M1 0v6M4 0v6" stroke="${ocd}" stroke-width=".4"/></pattern>`,
+    linen: `<pattern id="${id}t" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="${ocl}"/><path d="M1 0v4M0 2h4" stroke="${ocd}" stroke-width=".35" opacity=".55"/></pattern>`,
+    adire: `<pattern id="${id}t" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${oc}"/><path d="M6 1l4 5-4 5-4-5Z M4 6h4 M6 4v4" fill="none" stroke="${ocl}" stroke-width="1.1" stroke-dasharray="1.4 1"/></pattern>`
+  };
   const outfits = {
-    ankara: `<path d="${bodyPath}" fill="url(#${id}p)"/><path d="M40.6 71.6 Q50 82.5 59.4 71.6Z" fill="${dk}"/><path d="M40.6 71.6 Q50 82.5 59.4 71.6" stroke="${acc}" stroke-width="1.4" fill="none"/>`,
+    ankara: f ? `<path d="${silhouette}" fill="url(#${id}p)" stroke="${ocd}" stroke-width=".6"/>` : `<path d="${bodyPath}" fill="url(#${id}p)"/><path d="M40.6 71.6 Q50 82.5 59.4 71.6Z" fill="${dk}"/><path d="M40.6 71.6 Q50 82.5 59.4 71.6" stroke="${acc}" stroke-width="1.4" fill="none"/>`,
+    satin: `<path d="${silhouette}" fill="url(#${id}t)"/><path d="M41 86 Q50 94 61 86 M35 97 Q49 99 65 92" fill="none" stroke="${ocl}" opacity=".55"/>`,
+    'aso-oke': `<path d="${silhouette}" fill="url(#${id}t)"/><path d="M33 85 Q52 82 63 72" stroke="${acc}" stroke-width="1.4" fill="none"/>`,
+    linen: `<path d="${bodyPath}" fill="url(#${id}t)"/><path d="M41 72 Q50 80 59 72 L56 76 Q50 83 44 76Z" fill="${ocd}"/><path d="M50 80v24" stroke="${ocd}" stroke-width="1"/><circle cx="52" cy="85" r=".9" fill="${acc}"/><circle cx="52" cy="93" r=".9" fill="${acc}"/>`,
+    adire: `<path d="${bodyPath}" fill="url(#${id}t)"/><path d="M42 72 Q50 80 58 72 M50 77v18" stroke="${ocl}" stroke-width="2" fill="none"/>`,
     shirt: `<path d="${bodyPath}" fill="${oc}"/><path d="M44 71.6 L50 81 L56 71.6Z" fill="${dk}"/>${both(`<path d="M41.4 70.6 L50 81 L44.4 84.4 L38.2 74.6Z" fill="${ocl}" stroke="${ocd}" stroke-width=".5"/>`)}<path d="M50 81 V104" stroke="${ocd}" stroke-width=".8"/><circle cx="50" cy="88" r=".9" fill="${ocd}"/><circle cx="50" cy="96" r=".9" fill="${ocd}"/>`,
     tee: `<path d="${bodyPath}" fill="${oc}"/><path d="M42.6 71.6 Q50 78.4 57.4 71.6Z" fill="${dk}"/><path d="M42.2 71.4 Q50 79.4 57.8 71.4" stroke="${ocd}" stroke-width="2" fill="none"/>`,
     kaftan: `<path d="${bodyPath}" fill="${oc}"/><path d="M42.4 71.6 Q50 79.6 57.6 71.6Z" fill="${dk}"/><path d="M41.4 71.2 Q50 81 58.6 71.2" stroke="${acc}" stroke-width="1.7" fill="none"/><path d="M50 80.4 V104" stroke="${acc}" stroke-width="1.5" stroke-dasharray="1.8 1.2"/>${both(`<path d="M44 76 Q47 82 50 83" stroke="${acc}" stroke-width=".8" fill="none" stroke-dasharray="1 1"/>`)}`
@@ -2108,10 +2142,12 @@ function avatar(a, cls = '') {
     <linearGradient id="${id}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".12"/><stop offset="1" stop-color="#000000" stop-opacity=".24"/></linearGradient>
     <pattern id="${id}h" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="${hc}"/><circle cx="1" cy="1" r=".55" fill="${hl}" opacity=".55"/><circle cx="2.4" cy="2.3" r=".4" fill="${hl}" opacity=".35"/></pattern>
     <pattern id="${id}p" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${oc}"/><circle cx="6" cy="6" r="3.3" fill="${acc}"/><circle cx="6" cy="6" r="1.5" fill="${oc}"/><path d="M0 0 L1.6 1.6 L0 3.2 Z M12 0 L10.4 1.6 L12 3.2Z M0 12 L1.6 10.4 L0 8.8Z M12 12 L10.4 10.4 L12 8.8Z" fill="${acc}" opacity=".8"/></pattern></defs>
+    ${fabricDefs[material] ? `<defs>${fabricDefs[material]}</defs>` : ''}
     <g clip-path="url(#${id}c)"><rect width="100" height="100" fill="var(--portrait-bg)"/><rect width="100" height="100" fill="url(#${id}b)"/>
     ${covered ? '' : (back[hair] || '')}${hat[0]}
     <path d="M42.4 56 V80 H57.6 V56Z" fill="${dk}"/>
-    ${outfits[a.outfit] || outfits.ankara}<path d="${bodyPath}" fill="url(#${id}o)"/>
+    ${f && tailoredFabric(a) ? `<path d="${bodyPath}" fill="${sk}"/>` : ''}
+    ${outfits[material]}<path d="${silhouette}" fill="url(#${id}o)"/>
     <path d="M42.4 61.6 Q50 68 57.6 61.6 V65.6 Q50 71 42.4 65.6Z" fill="${dkr}" opacity=".45"/>
     ${ears}<path d="${headPath}" fill="url(#${id}s)"/>
     <ellipse cx="46" cy="31" rx="7" ry="3" fill="#fff" opacity=".07"/>
@@ -2482,6 +2518,7 @@ function helpView() {
   </section>`;
 }
 let setup = { name: 'Ada', region: 'enugu', trait: 'hustler', av: { ...AV_DEFAULT } };
+let wardrobeOpen = false;
 const app = document.getElementById('app');
 
 function statBar(key, v) {
@@ -2496,6 +2533,8 @@ function board() {
       <div class="me">${playerFace()}<div><span class="label">${t('week')} ${Math.min(S.week, lastWeek())} of ${lastWeek()} · ${month()}${S.abroad ? ` · ${weeksAbroad()} weeks abroad` : ''}</span><h2>${esc(S.name)} in ${S.abroad ? 'Northland' : REG().name}</h2></div></div>
       <span class="tag">${TRAITS[S.trait].name}${S.job ? ' · employed' : ''}${S.streetSmart ? ' · Street Smart' : ''}</span>
     </div>
+    ${S.phase !== 'end' ? `<div class="looks"><button type="button" class="lookbtn wardrobe-control" data-act="wardrobe" aria-expanded="${wardrobeOpen}" ${wardrobeOpen ? 'aria-controls="weekly-wardrobe"' : ''}>${LANG === 'pg' ? 'Change cloth' : 'Wardrobe'}</button></div>
+    ${wardrobeOpen ? `<div id="weekly-wardrobe">${fabricPicker(avOf(S), 'wear')}</div>` : ''}` : ''}
     <div class="money">
       ${S.abroad ? `<div><span class="label">${t('cashAb')}</span><span class="num big">${usd(S.usd)}</span></div>
       <div><span class="label">${t('homeAcct')}</span><span class="num big">${naira(S.money)}</span></div>`
@@ -3072,22 +3111,31 @@ function introView() {
   </section>`;
 }
 let lookTab = 'hair';
+function fabricPicker(av, action) {
+  const casual = ['tee', 'Everyday cotton', '#777550'];
+  const selected = av.outfit;
+  return `<div role="group" aria-label="${LANG === 'pg' ? 'Cloth material' : 'Clothing fabric'}">
+    <span class="label">${LANG === 'pg' ? 'Cloth material' : 'Clothing fabric'}</span>
+    <div class="fabric-options">${[casual, ...fabricsFor(av.body)].map(([key, name, swatch]) =>
+      `<button type="button" class="lookbtn wardrobe-control" data-act="${action}" data-k="outfit" data-v="${key}" aria-pressed="${selected === key}"><i aria-hidden="true" style="background:${swatch}"></i>${name}</button>`).join('')}</div>
+  </div>`;
+}
 function lookPicker() {
   const v = setup.av, chip = (k, val, label) => `<button class="lookbtn" data-act="av" data-k="${k}" data-v="${val}" aria-pressed="${String(v[k]) === String(val)}">${label}</button>`;
   const dots = (k, cols, name) => cols.map((c, i) => `<button class="swatch" data-act="av" data-k="${k}" data-v="${i}" aria-label="${name} ${i + 1}" aria-pressed="${v[k] === i}" style="background:${Array.isArray(c) ? `linear-gradient(135deg, ${c[0]} 55%, ${c[1]} 55%)` : c}"></button>`).join('');
-  const tabs = { hair: 'Hair', head: 'Headwear', outfit: 'Outfit', extras: 'Extras' };
+  const tabs = { hair: 'Hair', head: 'Headwear', outfit: 'Outfit & fabric', extras: 'Extras' };
   const panel = {
     hair: `<div class="looks" role="group" aria-label="Hairstyle">${Object.entries(AV_OPTS.hair).map(([k, l]) => chip('hair', k, l)).join('')}</div>
       <div class="looks" role="group" aria-label="Hair colour"><small class="note">Colour</small>${dots('hc', AV_HAIRCOL, 'Hair colour')}</div>`,
     head: `<div class="looks" role="group" aria-label="Headwear">${Object.entries(AV_OPTS.head).map(([k, l]) => chip('head', k, l)).join('')}</div>`,
-    outfit: `<div class="looks" role="group" aria-label="Outfit">${Object.entries(AV_OPTS.outfit).map(([k, l]) => chip('outfit', k, l)).join('')}</div>
+    outfit: `${fabricPicker(v, 'av')}<div class="looks" role="group" aria-label="Classic outfit styles">${['shirt', 'kaftan'].map(k => chip('outfit', k, AV_OPTS.outfit[k])).join('')}</div>
       <div class="looks" role="group" aria-label="Outfit colour"><small class="note">Colour</small>${dots('oc', AV_OUTCOL, 'Outfit colour')}</div>`,
     extras: `<div class="looks" role="group" aria-label="Extras">${Object.entries(AV_OPTS.extras).map(([k, l]) => `<button class="lookbtn" data-act="avt" data-k="${k}" aria-pressed="${!!v[k]}">${v[k] ? '✓ ' : ''}${l}</button>`).join('')}</div>`
   };
   return `<div class="avbuild">
     <div class="avprev">${avatar({ ...v, mood: 'happy', label: `${setup.name || 'You'}, your avatar` }, 'xl')}<button class="lookbtn" data-act="av-rand">🎲 Surprise me</button></div>
     <div class="avopts">
-      <div class="looks" role="group" aria-label="Body">${Object.entries(AV_OPTS.body).map(([k, l]) => chip('body', k, l)).join('')}</div>
+      <div class="looks" role="group" aria-label="Gender">${Object.entries(AV_OPTS.body).map(([k, l]) => `<button type="button" class="lookbtn wardrobe-control" data-act="av" data-k="body" data-v="${k}" aria-pressed="${v.body === k}">${l}</button>`).join('')}</div>
       <div class="looks" role="group" aria-label="Skin tone"><small class="note">Skin</small>${dots('skin', AV_SKINS, 'Skin tone')}</div>
       <div class="lang avtabs" role="group" aria-label="Look options">${Object.entries(tabs).map(([k, l]) => `<button data-act="avtab" data-v="${k}" aria-pressed="${lookTab === k}">${l}</button>`).join('')}</div>
       ${panel[lookTab]}
@@ -3332,6 +3380,19 @@ document.addEventListener('click', e => {
   if (a === 'lang') { LANG = b.dataset.v; try { localStorage.setItem('jos-lang', LANG); } catch (er) {} render(); return; }
   if (a === 'region') { setup.name = document.getElementById('nm').value || setup.name; setup.region = b.dataset.v; render(); return; }
   if (a === 'trait') { setup.name = document.getElementById('nm').value || setup.name; setup.trait = b.dataset.v; render(); return; }
+  if (S && S.phase !== 'end' && (a === 'wardrobe' || a === 'wear')) {
+    const val = b.dataset.v;
+    if (a === 'wardrobe') wardrobeOpen = !wardrobeOpen;
+    else {
+      const av = avOf(S);
+      if (val !== 'tee' && !fabricsFor(av.body).some(([key]) => key === val)) return;
+      S.av = { ...av, outfit: val };
+      save();
+    }
+    render();
+    app.querySelector(a === 'wardrobe' ? '[data-act="wardrobe"]' : '[data-act="wear"][aria-pressed="true"]')?.focus({ preventScroll: true });
+    return;
+  }
   if (a === 'av' || a === 'avt' || a === 'av-rand' || a === 'avtab') {
     setup.name = document.getElementById('nm').value || setup.name;
     const k = b.dataset.k, val = b.dataset.v;
@@ -3340,10 +3401,14 @@ document.addEventListener('click', e => {
     else if (a === 'avt') setup.av[k] = !setup.av[k];
     else {
       setup.av[k] = ['skin', 'hc', 'oc'].includes(k) ? Number(val) : val;
+      if (k === 'body' && !tailoredFabric(setup.av) && !Object.hasOwn(AV_OPTS.outfit, setup.av.outfit)) setup.av.outfit = 'ankara';
       if (k === 'body' && val === 'f') setup.av.beard = false; // switching to Woman removes the beard
       if (k === 'body' && val === 'm') setup.av.earrings = false; // and to Man takes the earrings off (both can be turned back on in Extras)
     }
-    const y = window.scrollY; render(); window.scrollTo({ top: y }); return;
+    const y = window.scrollY; render(); window.scrollTo({ top: y });
+    if (a === 'avtab') app.querySelector('[data-act="avtab"][aria-pressed="true"]')?.focus({ preventScroll: true });
+    else if (a === 'av' && (k === 'outfit' || k === 'body')) app.querySelector(`[data-k="${k}"][aria-pressed="true"]`)?.focus({ preventScroll: true });
+    return;
   }
   if (a === 'start') { const n = (document.getElementById('nm').value || 'Ada').trim().slice(0, 20); S = newState(n, setup.region, setup.trait, AV_SKINS[setup.av.skin], 'custom'); S.av = { ...setup.av }; dealHand(); log(`<b>Start:</b> ${esc(n)} begins life in ${REG().name} with ${naira(S.money)}.`); save(); }
   if (a === 'card') { const k = b.dataset.k; if (S.picked.includes(k)) { S.picked = S.picked.filter(x => x !== k); Sound.play('untap'); } else {
@@ -3370,7 +3435,7 @@ document.addEventListener('click', e => {
   if (a === 'newgame') { confirmReset = true; render(); window.scrollTo({ top: 0 }); return; }
   if (a === 'reset-no') { confirmReset = false; }
   if (a === 'restart') showShare = false;
-  if (a === 'restart') { confirmReset = false; S = null; try { localStorage.removeItem('jos-save'); } catch (er) {} }
+  if (a === 'restart') { confirmReset = false; wardrobeOpen = false; S = null; try { localStorage.removeItem('jos-save'); } catch (er) {} }
   if (S && before !== S.phase) {
     if (S.phase === 'settle' && S.ledger) Sound.play(S.ledger.lines.reduce((x, [, v]) => x + v, 0) >= 0 ? 'coins' : 'thud');
     if (S.phase === 'end') Sound.play(S.newUnlock ? 'unlock' : 'fanfare');
