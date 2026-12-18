@@ -8,7 +8,11 @@ A Naija life-sim game: a fresh graduate has two years to decide whether to **jap
 
 ## Run it locally
 
-Open `japa-or-stay.html` in a browser, or build the website version:
+For the 2.5D redesign, run `pnpm dev`. It opens on a playable Week 37 sample; choose **New life** to start at Week 1. Solo progress, Hall of Lives entries, and Daily Challenge answers are stored in the current browser. The Arena preview uses sample rivals; when the existing Arena API is available, **Open live Arena** opens real rooms and invites using the original multiplayer engine.
+
+Verify the redesign with `pnpm exec tsc --noEmit`, `node --disable-warning=ExperimentalWarning --test tests/redesign.test.mjs`, and `pnpm build`.
+
+For the original game, open `japa-or-stay.html` in a browser, or build the original Cloudflare website version:
 
 ```bash
 node build.js

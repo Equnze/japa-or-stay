@@ -18,11 +18,29 @@ export default defineConfig(({ mode }) => {
     build: {
       sourcemap: emitSourcemaps ? 'inline' : false,
       minify: !emitSourcemaps,
+      rollupOptions: { input: ['index.html', 'japa-or-stay.html'] },
     },
     plugins: [
 frontendAssets(),
 react(),
       tailwindcss(),
+      {
+        name: 'classic-arena',
+        transformIndexHtml(html, context) {
+          if (!context.filename.endsWith('/japa-or-stay.html')) return html
+          const read = (file: string) => fs.readFileSync(path.resolve('arena', file), 'utf8')
+          return {
+            html,
+            tags: [
+              { tag: 'style', children: read('client/arena.css'), injectTo: 'head' },
+              { tag: 'div', attrs: { id: 'arena-root', hidden: true }, injectTo: 'body' },
+              ...['shared/rules.js', 'shared/turn.js', 'client/arena.js'].map(file => ({
+                tag: 'script', children: read(file), injectTo: 'body' as const,
+              })),
+            ],
+          }
+        },
+      },
       figmaSiteConfiguration(siteConfiguration),
       figmaPublicDirSync(),
       figmaErrorOverlayReplay(),
