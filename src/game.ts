@@ -30,9 +30,21 @@ export const fabrics = {
   ],
 } as const
 type Fabric = (typeof fabrics)[keyof typeof fabrics][number]['id']
-export type Player = { name: string; city: number; path: number; skin: number; hair: number; outfit: number; trait?: string; gender?: typeof genders[number]; fabric?: Fabric }
+export const womenswear = [
+  { id: 'mini-skirt', name: 'Short skirt', detail: 'High-waisted Ankara mini and ivory blouse', pg: 'Ankara mini with ivory blouse', swatch: 'repeating-linear-gradient(45deg,#883a20 0 5px,#dc9b41 5px 7px,#385340 7px 10px)' },
+  { id: 'bum-shorts', name: 'Bum shorts', detail: 'Fitted cuffed denim shorts and a sage tee', pg: 'Fitted denim shorts with sage tee', swatch: 'repeating-linear-gradient(135deg,#253d57 0 4px,#56728a 4px 5px)' },
+  { id: 'sleeveless', name: 'Sleeveless dress', detail: 'Teal square-neck dress with gold trim', pg: 'Teal square-neck dress with gold edge', swatch: 'linear-gradient(105deg,#13606a 0 65%,#deb45f 65% 70%,#176b73 70%)' },
+] as const
+export const womenswearHair = ['Knotless braids', 'Afro puff', 'Loc bob'] as const
+export type Player = { name: string; city: number; path: number; skin: number; hair: number; outfit: number; trait?: string; gender?: typeof genders[number]; fabric?: Fabric; womenswear?: typeof womenswear[number]['id']; womenswearHair?: number }
 export const tailoredLook = (player: Player) => fabrics[player.gender ?? 'Male'].find(fabric => fabric.id === player.fabric)
-export const avatarName = (player: Player) => tailoredLook(player)?.sprite ?? `avatar-${player.gender === 'Female' ? 'female-' : ''}${player.hair}`
+export const womenswearLook = (player: Player) => player.gender === 'Female' ? womenswear.find(look => look.id === player.womenswear) : undefined
+export const womenswearHairIndex = (player: Player) => womenswearHair[player.womenswearHair ?? 0] ? player.womenswearHair ?? 0 : 0
+export function avatarName(player: Player) {
+  const look = womenswearLook(player)
+  if (look) return `womenswear-${womenswear.indexOf(look) * womenswearHair.length + womenswearHairIndex(player)}`
+  return tailoredLook(player)?.sprite ?? `avatar-${player.gender === 'Female' ? 'female-' : ''}${player.hair}`
+}
 export type Memory = { week: number; title: string; text: string }
 export type Result = { player: Player; ending: 'Stay' | 'Japa'; week: number; cash: number }
 export type Game = {

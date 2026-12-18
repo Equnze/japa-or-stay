@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { createRoot } from 'react-dom/client'
 import { actions, asset, avatarName, cities, clamp, dailyEvent, dailyNumber, defaultPlayer, endGame, eventFor, events, fabrics, finishWeek, genders, hairs, milestones, money, newGame, outfits, paths, readStore, skins, sources, stats, tailoredLook, timeOfDay, traits, transaction, upgradeTimeBudget, useAction, visa, WEEKLY_BLOCKS, writeStore, type Game, type LifeEvent, type Memory, type Player, type Result } from './game'
 import './style.css'
+import { womenswear, womenswearHair, womenswearHairIndex, womenswearLook } from './game'
 
 const icons: Record<string, string> = {
   home: 'M3 10l9-7 9 7v10H3z M9 20v-6h6v6', city: 'M3 21V8h6v13 M9 21V3h7v18 M16 21V11h5v10 M5 12h1m-1 4h1m6-9h1m-1 4h1m-1 4h1m5 0h1', bank: 'M3 9l9-6 9 6H3zm2 3v6m5-6v6m4-6v6m5-6v6M3 21h18', passport:'M5 3h12a2 2 0 012 2v16H6a2 2 0 01-2-2V5a2 2 0 012-2zm0 15h14 M9 9h6m-3-3v6m3-3a3 3 0 11-6 0 3 3 0 016 0z', clock:'M22 12a10 10 0 11-20 0 10 10 0 0120 0z M12 6v6l4 3', calendar:'M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4m-7 9l2 2 4-4', trophy:'M8 3h8v7a4 4 0 01-8 0V3z M8 5H4v2a4 4 0 004 4m8-6h4v2a4 4 0 01-4 4m-4 3v6m-4 1h8', book:'M4 4h6l2 2 2-2h6v15h-6l-2 2-2-2H4z M12 6v15', help:'M22 12a10 10 0 11-20 0 10 10 0 0120 0z M9 9a3 3 0 016 0c0 2-3 2-3 4m0 4h.01', sun:'M16 12a4 4 0 11-8 0 4 4 0 018 0z M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2', moon:'M20.7 14a9 9 0 01-10.7-10.7A9 9 0 1020.7 14z', arrow:'M4 12h15m-6-6 6 6-6 6', chevron:'M9 5l7 7-7 7', left:'M15 5l-7 7 7 7', down:'M6 9l6 6 6-6', pin:'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1116 0zm-5 0a3 3 0 11-6 0 3 3 0 016 0z', bolt:'M13 2L4 14h7l-1 8 10-12h-7z', smile:'M22 12a10 10 0 11-20 0 10 10 0 0120 0zM8 14s1 3 4 3 4-3 4-3M8 9h.01m8 0h.01', heart:'M20 5c-3-3-7-1-8 2-1-3-5-5-8-2-4 4 2 10 8 15 6-5 12-11 8-15z', users:'M15 7a3 3 0 11-6 0 3 3 0 016 0z M5 20v-2a5 5 0 015-5h4a5 5 0 015 5v2 M19 5a3 3 0 010 6M5 5a3 3 0 000 6', globe:'M22 12a10 10 0 11-20 0 10 10 0 0120 0z M2 12h20M12 2c5 5 5 15 0 20-5-5-5-15 0-20z', plane:'M22 2l-7 20-4-9-9-4 20-7z M11 13L22 2', plus:'M12 5v14M5 12h14', close:'M6 6l12 12M6 18 18 6', menu:'M4 6h16M4 12h16M4 18h16', check:'M4 12l5 5L20 6', chart:'M3 4v16h18M7 15l4-5 4 2 5-7', flame:'M12 2c1 6-6 7-6 13a6 6 0 0012 0c0-3-1-5-3-7 .1 4-3 4-3 4 2-4 0-10 0-10z', audio:'M3 9v6h4l5 4V5L7 9H3zm12-1a6 6 0 010 8m3-11a10 10 0 010 14', mute:'M3 9v6h4l5 4V5L7 9H3zm13 0 5 6m-5 0 5-6', lock:'M5 11h14v10H5z M8 11V7a4 4 0 118 0v4', share:'M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2', flag:'M5 22V3m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0', spark:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z', wallet:'M3 5h16v14H3z M21 9h-7v6h7z M16 12h1', map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6zm6-3v15m6-12v15',
@@ -19,9 +20,11 @@ function Face({ who, name, className = '' }: { who: number; name: string; classN
 function Avatar({ player, scores, className = '' }: { player: Player; scores?: number[]; className?: string }) {
   const low = scores && scores[0] < 30
   const sprite = avatarName(player)
-  const look = tailoredLook(player)
+  const fashion = womenswearLook(player)
+  const look = fashion ?? tailoredLook(player)
+  const appearance = fashion ? `wearing a ${fashion.name.toLowerCase()} with ${womenswearHair[womenswearHairIndex(player)].toLowerCase()}` : look ? `wearing ${look.name}` : `${player.gender ?? 'Male'} character with ${hairs[player.hair].toLowerCase()}`
   return <div className={`figure ${low ? 'tired' : ''} ${className}`} title={scores ? scores[2] < 35 ? 'Feeling under the weather' : low ? 'Low on energy' : scores[1] > 72 ? 'In good spirits' : 'Taking it one day at a time' : undefined}>
-    <Art name={sprite} alt={`${player.name}, ${look ? `wearing ${look.name}` : `${player.gender ?? 'Male'} character with ${hairs[player.hair].toLowerCase()}`}`} style={{ filter: `brightness(${[.76, .88, 1, 1.10, 1.22][player.skin]})` }} className="figure-image" />
+    <Art name={sprite} alt={`${player.name}, ${appearance}`} style={{ filter: `brightness(${[.76, .88, 1, 1.10, 1.22][player.skin]})` }} className="figure-image" />
     {!look && player.outfit > 0 && <span className="outfit" style={{ background: outfits[player.outfit], maskImage: `url(${asset(sprite)})` }} />}
     {scores && (scores[2] < 35 || scores[1] > 72) && <span className="figure-mood"><Icon name={scores[2] < 35 ? 'heart' : 'smile'} size={15} /></span>}
   </div>
@@ -210,19 +213,26 @@ function Appearance({ player, set, t }: SetupProps) {
   const random = (size: number) => Math.floor(Math.random() * size)
   const choices = fabrics[player.gender ?? 'Male']
   const look = tailoredLook(player)
+  const fashion = womenswearLook(player)
+  const isFemale = player.gender === 'Female'
+  const wardrobe = [
+    { id: 'cotton', name: 'Everyday cotton', detail: 'Casual jacket and trousers', pg: 'Casual jacket and trousers', swatch: 'repeating-linear-gradient(135deg,#55583b 0 4px,#8f9163 4px 6px)', change: { fabric: undefined, womenswear: undefined } },
+    ...choices.map(choice => ({ ...choice, change: { fabric: choice.id, womenswear: undefined } })),
+    ...(isFemale ? womenswear.map(choice => ({ ...choice, change: { fabric: undefined, womenswear: choice.id } })) : []),
+  ]
+  const selected = fashion?.id ?? look?.id ?? 'cotton'
   return <>
     <label className="field">{t('Your name', 'Your name')}<input value={player.name} onChange={e => set({ ...player, name: e.target.value })} required maxLength={24} /></label>
-    <fieldset><legend>{t('Gender', 'Gender')}</legend><div className="flex flex-wrap gap-2">{genders.map(gender => <button key={gender} type="button" className="button plain" aria-pressed={(player.gender ?? 'Male') === gender} onClick={() => set({ ...player, gender, fabric: fabrics[gender].some(f => f.id === player.fabric) ? player.fabric : undefined })}>{gender}</button>)}</div></fieldset>
+    <fieldset><legend>{t('Gender', 'Gender')}</legend><div className="flex flex-wrap gap-2">{genders.map(gender => <button key={gender} type="button" className="button plain" aria-pressed={(player.gender ?? 'Male') === gender} onClick={() => set({ ...player, gender, womenswear: gender === 'Female' ? player.womenswear : undefined, fabric: fabrics[gender].some(f => f.id === player.fabric) ? player.fabric : undefined })}>{gender}</button>)}</div></fieldset>
     <fieldset><legend>{t('Skin tone', 'Skin colour')}</legend><div className="flex gap-2 flex-wrap">{skins.map((c, i) => <button key={c} type="button" className="swatch" aria-label={`Skin tone ${i + 1}`} aria-pressed={player.skin === i} style={{ background: c }} onClick={() => set({ ...player, skin: i })} />)}</div></fieldset>
-    <fieldset><legend>{t('Clothing fabric', 'Cloth material')}</legend><div className="grid grid-cols-2 gap-2">
-      <button type="button" className="choice home-trait" aria-pressed={!look} onClick={() => set({ ...player, fabric: undefined })}><span aria-hidden="true" className="block h-3 w-full rounded-sm" style={{ background: 'repeating-linear-gradient(135deg,#55583b 0 4px,#8f9163 4px 6px)' }} /><strong>{t('Everyday cotton', 'Everyday cotton')}</strong><span className="muted">{t('Casual jacket and trousers', 'Casual jacket and trousers')}</span></button>
-      {choices.map(fabric => <button type="button" className="choice home-trait" key={fabric.id} aria-pressed={look?.id === fabric.id} onClick={() => set({ ...player, fabric: fabric.id })}><span aria-hidden="true" className="block h-3 w-full rounded-sm" style={{ background: fabric.swatch }} /><strong>{fabric.name}</strong><span className="muted">{t(fabric.detail, fabric.pg)}</span></button>)}
+    <fieldset><legend>{t('Outfits & fabrics', 'Clothes and materials')}</legend><div className="grid grid-cols-2 gap-2">
+      {wardrobe.map(choice => <button type="button" className="choice home-trait" key={choice.id} aria-pressed={selected === choice.id} onClick={() => set({ ...player, ...choice.change })}><span aria-hidden="true" className="block h-3 w-full rounded-sm" style={{ background: choice.swatch }} /><strong>{choice.name}</strong><span className="muted">{t(choice.detail, choice.pg)}</span></button>)}
     </div></fieldset>
-    {look ? <p className="muted">{t('Tailored looks come styled. Switch to Everyday cotton to customize hair and outfit colour.', 'Tailored looks don come styled. Pick Everyday cotton to change hair and cloth colour.')}</p> : <>
+    {fashion ? <fieldset><legend>{t('Hairstyle', 'Hair style')}</legend><div className="flex gap-2 flex-wrap">{womenswearHair.map((hair, i) => <button type="button" key={hair} className="button plain" aria-pressed={womenswearHairIndex(player) === i} onClick={() => set({ ...player, womenswearHair: i })}>{hair}</button>)}</div></fieldset> : look ? <p className="muted">{t('This look comes styled. Choose Everyday cotton for hair and colour controls.', 'This look don come styled. Pick Everyday cotton to change hair and colour.')}</p> : <>
     <fieldset><legend>{t('Hairstyle & headwear', 'Hair and headwear')}</legend><div className="flex gap-2 flex-wrap">{hairs.map((h, i) => <button type="button" key={h} className="button plain" aria-pressed={player.hair === i} onClick={() => set({ ...player, hair: i })}>{h}</button>)}</div></fieldset>
     <fieldset><legend>{t('Outfit colour', 'Cloth colour')}</legend><div className="flex gap-2 flex-wrap">{outfits.map((c, i) => <button key={c} type="button" className="swatch" aria-label={`Outfit colour ${i + 1}`} aria-pressed={player.outfit === i} style={{ background: c }} onClick={() => set({ ...player, outfit: i })} />)}</div></fieldset>
     </>}
-    <div><Btn onClick={() => { const other = [undefined, ...choices.map(fabric => fabric.id)].filter(fabric => fabric !== look?.id); set({ ...player, fabric: other[random(other.length)], skin: random(skins.length), hair: (player.hair + 1 + random(hairs.length - 1)) % hairs.length, outfit: random(outfits.length) }) }}><Icon name="spark" size={16} /> {t('Surprise me', 'Surprise me')}</Btn></div>
+    <div><Btn onClick={() => { const other = wardrobe.filter(choice => choice.id !== selected); set({ ...player, ...other[random(other.length)].change, skin: random(skins.length), hair: (player.hair + 1 + random(hairs.length - 1)) % hairs.length, womenswearHair: random(womenswearHair.length), outfit: random(outfits.length) }) }}><Icon name="spark" size={16} /> {t('Surprise me', 'Surprise me')}</Btn></div>
   </>
 }
 function CityCards({ player, set, t }: SetupProps) {

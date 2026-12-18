@@ -2,6 +2,19 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { avatarName, defaultPlayer, endGame, eventFor, fabrics, finishWeek, hairs, newGame, timeOfDay, transaction, upgradeTimeBudget, useAction, visa, WEEKLY_BLOCKS } from '../src/game.ts'
 import { existsSync } from 'node:fs'
+import { womenswear, womenswearHair } from '../src/game.ts'
+
+test('all three womenswear outfits save and render with any of the three new hairstyles', () => {
+  const sprites = new Set()
+  for (const look of womenswear) for (const hair of womenswearHair.keys()) {
+    const { player } = JSON.parse(JSON.stringify(newGame({ ...defaultPlayer, gender: 'Female', womenswear: look.id, womenswearHair: hair })))
+    const sprite = avatarName(player)
+    sprites.add(sprite)
+    assert.ok(existsSync(new URL(`../public/japa/${sprite}.webp`, import.meta.url)))
+    assert.equal(avatarName({ ...player, gender: 'Male' }), 'avatar-0')
+  }
+  assert.equal(sprites.size, 9)
+})
 
 test('the opening preview and a new run have distinct starting states', () => {
   const demo = newGame(defaultPlayer, true)
