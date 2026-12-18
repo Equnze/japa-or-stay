@@ -302,9 +302,9 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
       return `<button class="ar-item" data-a="go" data-to="#arena/room/${r.id}"><span class="grow"><span class="t">${h(r.name)}</span><span class="s">${h(due)}</span></span>${r.lastRank ? `<span class="ar-rank ${r.lastRank <= 3 ? 'g' + r.lastRank : ''}">${r.lastRank}</span>` : ''}</button>`;
     };
     paint(`${d._fresh ? '' : `<p class="ar-note warn">Offline copy from ${when(d._at)}.</p>`}
-      <section class="ar-hero ar-reveal"><div class="ar-row2" style="margin-bottom:12px">${face(me.avatar, 'md')}<div><b>${h(me.displayName)}</b><div class="ar-small ar-muted">${me.moneyWins || 0} money crowns · ${me.categoryWins || 0} category wins</div></div></div>
-        <h1>Who has the most <em>money</em> this week?</h1><p>Every player lives their own Naija life: a Lagos tech job, a shop in Kano, a flight to Northland. One table at the end of each game week decides who is winning.</p></section>
-      <div class="ar-grid">
+      <section class="ar-hero ar-home-hero ar-reveal"><div class="ar-row2">${face(me.avatar, 'md')}<div><b>${h(me.displayName)}</b><div class="ar-home-record">${me.moneyWins || 0} money crowns · ${me.categoryWins || 0} category wins</div></div></div>
+        <h1>Who has the most <em>money</em> this week?</h1><p>From a Lagos tech job to a shop in Kano, everyone plays their own Naija life. You get <strong>${BLOCKS} time blocks per turn</strong>. The weekly leaderboard settles who came out on top.</p></section>
+      <div class="ar-grid ar-home-grid">
         <button class="ar-panel ar-tile feature" data-a="go" data-to="#arena/create"><span class="ic">✨</span><b>Create Challenge</b><span>Set the rules, invite friends, be the host.</span></button>
         <button class="ar-panel ar-tile" data-a="go" data-to="#arena/join"><span class="ic">🔑</span><b>Join Challenge</b><span>Use an invite code or browse open rooms.</span></button>
         <button class="ar-panel ar-tile" data-a="go" data-to="#arena/friends">${d.invitations.length + d.friendRequests ? `<span class="count">${d.invitations.length + d.friendRequests}</span>` : ''}<span class="ic">💌</span><b>Invitations & friends</b><span>${d.invitations.length} pending invitation${d.invitations.length === 1 ? '' : 's'}.</span></button>
@@ -492,7 +492,7 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
     const w = RV.weights;
     paint(`<div class="ar-back"><a class="ar-link" href="#arena/room/${id}">← Back to the challenge</a></div>
       <article class="ar-panel"><h2>How ${h(d.room.name)} works</h2>
-      <h3>The weeks</h3><p>The challenge runs for <b>${c.weeks} game weeks</b>. Each game week lasts <b>${c.roundHours / 24} real day${c.roundHours > 24 ? 's' : ''}</b> on the server clock, not your phone's clock. In each game week every player gets exactly <b>${c.turnsPerWeek} turns</b>. A turn is one in-game week of the normal game: pick cards with your 21 time blocks, face what life throws at you, then settle up (pay, rent, food, debts). Playing faster never gives you more turns.</p>
+      <h3>The weeks</h3><p>The challenge runs for <b>${c.weeks} game weeks</b>. Each game week lasts <b>${c.roundHours / 24} real day${c.roundHours > 24 ? 's' : ''}</b> on the server clock, not your phone's clock. In each game week every player gets exactly <b>${c.turnsPerWeek} turns</b>. A turn is one in-game week of the normal game: pick cards with your ${BLOCKS} time blocks, face what life throws at you, then settle up (pay, rent, food, debts). Playing faster never gives you more turns.</p>
       <p>${c.earlyFinish ? 'If everyone finishes their turns early, the week closes straight away and the results ceremony opens.' : 'Results are announced at the deadline.'} Turns you do not play by the deadline are played by <b>autopilot</b>: it works (or job-hunts) and rests, takes the first option on every event, and keeps building at home at the end of Year 1. Autopilot turns are marked in the history.</p>
       <h3>Offline play</h3><p>Once you have opened a week online, you can play all of that week's remaining turns with no internet. They are saved on your device and sent when you reconnect. The server replays every decision on the same game rules and the same hidden dice, so the numbers can never be edited on a device. Turns that reach the server after the deadline${c.graceMinutes ? ` plus ${c.graceMinutes} minutes of grace` : ''} do not count; a finished week is final and never changes.</p>
       <h3>The money table</h3><p><b>Weekly Money Rank = end-of-week eligible cash.</b> Eligible cash is your naira, plus your dollars at a fixed competition rate of <b>${N(RV.fxRate)} per $1</b> (the same for everyone), minus everything you owe: loan-app debt, credit-card debt, bank-loan repayments still to make and supplier credit. Borrowed money never counts as earned wealth. Net worth (cash plus business, land, house and solar at book value, minus debts) is shown separately.</p>
@@ -608,8 +608,12 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
           const tags = (onLoan ? '<span class="ar-tag neg">borrow to pay</span>' : '') + c.tags().map(x => `<span class="ar-tag ${['Japa', 'Settle'].includes(x) ? 'j' : ['Stay', 'pulls home', 'roots at home'].includes(x) ? 's' : ''}">${h(x)}</span>`).join('');
           return `<button class="ar-card" data-a="card" data-k="${k}" aria-pressed="${on}" ${dis ? 'disabled' : ''}><span class="hd">${cardIcon(k)}<span>${h(c.name)}</span></span><span class="ar-meta"><span>${c.blocks} blocks</span><span>${cost ? cur(cost) : 'free'}</span></span><span class="ar-tags">${tags}</span></button>`;
         }).join('');
-        return `<section class="ar-panel"><div class="ar-row2"><h2 style="flex:1;margin:0">Plan your week</h2><span class="ar-num">${used}/${BLOCKS} blocks · ${cur(cash)} left</span></div>
-          <div class="ar-blocks" style="margin-top:10px" role="progressbar" aria-valuemin="0" aria-valuemax="${BLOCKS}" aria-valuenow="${used}"><i style="width:${used / BLOCKS * 100}%"></i></div>${strip}
+        return `<section class="ar-panel"><h2>Plan your week</h2>
+          <div class="ar-time-budget">
+            <div class="ar-blocks" style="--block-total:${BLOCKS}" aria-hidden="true">${Array.from({ length: BLOCKS }, (_, i) => `<i class="${i < leftB ? 'available' : ''}"></i>`).join('')}</div>
+            <div class="ar-row2"><span><b>${leftB}</b> time ${leftB === 1 ? 'block' : 'blocks'} left</span><span>${used} / ${BLOCKS} used</span></div>
+            <div class="ar-muted">Available to spend: <span class="ar-num">${cur(cash)}</span></div>
+          </div>${strip}
           <div class="ar-cards">${cards}</div>
           <div class="ar-row2 ar-end" style="margin-top:14px"><button class="ar-btn" data-a="endWeek" ${S.picked.length ? '' : 'disabled'}>End the week</button></div></section>`;
       });

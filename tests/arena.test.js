@@ -6,6 +6,12 @@ const assert = require('node:assert/strict');
 const { world, device, decide, CHARS, STRATS, HOUR, Turn, Rules } = require('./arena-helpers.js');
 
 /* ---------- rules and the score engine ---------- */
+test('live Arena turns share the classic engine’s 21-block budget', () => {
+  const createEngine = require('../arena/server/engine.generated.js');
+  const engine = createEngine();
+  assert.equal(engine.BLOCKS, 21);
+});
+
 test('ranking shares places on exact ties and never uses join order', () => {
   const rows = [{ pid: 'b', v: 10 }, { pid: 'a', v: 30 }, { pid: 'c', v: 30 }, { pid: 'd', v: 5 }];
   const r = Rules.rank(rows, [x => x.v]);
