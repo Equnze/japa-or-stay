@@ -38,3 +38,15 @@ test('weekly status uses the active city and recalculates both checklists', () =
   assert.match(progressed, /International passport — complete/)
   assert.match(progressed, /Community 60\+ — complete/)
 })
+
+test('classic planner displays all 21 blocks and reflects the selected cards', () => {
+  const { run } = game.loadGame()
+  const open = run("S = newState('Ada', 'enugu', 'hustler', AV_SKINS[2], 'custom'); S.hand = []; planView()")
+  assert.match(open, /<strong>21<\/strong> time blocks left/)
+  assert.match(open, /0 \/ 21 used/)
+  assert.equal((open.match(/<i class="">/g) || []).length, 21)
+  const picked = run("const key = Object.keys(CARDS).find(k => CARDS[k].blocks === 4); S.hand = [key]; S.picked = [key]; planView()")
+  assert.match(picked, /<strong>17<\/strong> time blocks left/)
+  assert.match(picked, /4 \/ 21 used/)
+  assert.equal((picked.match(/<i class="used">/g) || []).length, 4)
+})

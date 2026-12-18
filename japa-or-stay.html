@@ -317,6 +317,19 @@ a.btn { color: #1B1405; }
 .card:focus-visible, button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }
 /* the illustrated scenes and portraits keep their own colours; give them a soft frame on the dark page */
 .scene { box-shadow: 0 0 0 1px var(--line); }
+.weekly-planner .phase-tabs { font-size: 14px; }
+.planner-budget { display: grid; gap: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.planner-budget .row { align-items: baseline; gap: 4px 12px; }
+.planner-budget .budget-left { color: var(--ink); font-size: 14px; }
+.budget-left strong { color: var(--gold-2); font: 700 20px var(--font-num); }
+.planner-budget .budget-used { color: var(--muted); font: 14px var(--font-num); }
+.planner-budget .blocks { display: grid; grid-template-columns: repeat(var(--block-total), minmax(0, 1fr)); gap: 3px; }
+.planner-budget .blocks i { width: auto; height: 13px; }
+.planner-budget .blocks i.used { box-shadow: inset 0 0 0 1px var(--line); }
+.planner-budget .blocks i:nth-child(7n):not(:last-child) { margin-inline-end: 3px; }
+.weekly-planner .card .meta, .weekly-planner .row > .note { font-size: 14px; }
+.weekly-planner .card .meta { flex-wrap: wrap; }
+.weekly-planner .btn { min-height: 44px; }
 .weekly-board { gap: 14px; }
 .weekly-hero { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; color: #f7f3e8; background: #10221a; }
 .weekly-hero > .scene, .weekly-skyline { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
@@ -2657,7 +2670,7 @@ function buildTracks() {
 }
 function tabs(on) {
   const ph = [['plan', t('plan')], ['life', t('life')], ['settle', t('settle')]];
-  return `<div class="phase-tabs" aria-label="Weekly loop">${ph.map(([k, l]) => `<span class="${k === on ? 'on' : ''}">${l}</span>`).join('')}</div>`;
+  return `<div class="phase-tabs" role="group" aria-label="Weekly loop">${ph.map(([k, l]) => `<span${k === on ? ' class="on" aria-current="step"' : ''}>${l}</span>`).join('')}</div>`;
 }
 function planView() {
   const used = blocksUsed(), left = BLOCKS - used, cash = wallet() - moneyCommitted();
@@ -2668,12 +2681,18 @@ function planView() {
     const tags = (onLoan ? `<span class="tag neg">${t('loanTag')}</span>` : '') + c.tags().map(x => `<span class="tag ${['Japa', 'Settle'].includes(x) ? 'j' : ['Stay', 'pulls home', 'roots at home'].includes(x) ? 's' : ''}">${x}</span>`).join('');
     return `<button class="card" data-act="card" data-k="${k}" aria-pressed="${on}" ${dis ? 'disabled' : ''}>
       <span class="head">${cardIcon(k)}<span class="t">${c.name}</span></span>
-      <span class="meta"><span>${c.blocks} blocks</span><span>${cost ? cur(cost) : 'free'}</span></span>
+      <span class="meta"><span>${c.blocks} ${c.blocks === 1 ? 'block' : 'blocks'}</span><span>${cost ? cur(cost) : 'free'}</span></span>
       <span class="tags">${tags}</span></button>`;
   }).join('');
-  return `<section class="panel">${tabs('plan')}
-    <div class="row between"><h2>${t('planTitle')}</h2><span class="num" style="font-size:13px">${left} ${t('blocksLeft')}</span></div>
-    <div class="blocks" aria-hidden="true">${Array.from({ length: BLOCKS }, (_, i) => `<i class="${i < used ? 'used' : ''}"></i>`).join('')}</div>
+  return `<section class="panel weekly-planner" aria-labelledby="plan-week-title">${tabs('plan')}
+    <h2 id="plan-week-title">${t('planTitle')}</h2>
+    <div class="planner-budget">
+      <div class="row between">
+        <span class="budget-left"><strong>${left}</strong> ${LANG === 'en' && left === 1 ? 'time block left' : t('blocksLeft')}</span>
+        <span class="budget-used">${used} / ${BLOCKS} ${LANG === 'pg' ? 'don use' : 'used'}</span>
+      </div>
+      <div class="blocks" style="--block-total:${BLOCKS}" aria-hidden="true">${Array.from({ length: BLOCKS }, (_, i) => `<i class="${i < used ? 'used' : ''}"></i>`).join('')}</div>
+    </div>
     <div class="cards">${cards}</div>
     <div class="row between"><span class="note">${S.picked.length ? `Spending ${cur(moneyCommitted())} this week` : t('noCards')}</span>
       <button class="btn" data-act="end" ${S.picked.length ? '' : 'disabled'}>${t('endWeek')}</button></div>
@@ -3495,6 +3514,7 @@ document.addEventListener('click', e => {
     if (S.phase === 'end') Sound.play(S.newUnlock ? 'unlock' : 'fanfare');
   }
   render();
+  if (a === 'card') app.querySelector(`[data-act="card"][data-k="${b.dataset.k}"]`)?.focus({ preventScroll: true });
   // mid-week steps: jump to the play area (cards, event or money summary), not the top of the page, so phone players don't scroll past the stats every time
   const tabs = document.querySelector('.phase-tabs');
   if (['end', 'next', 'nextweek'].includes(a) && tabs) tabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
