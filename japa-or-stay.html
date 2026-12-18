@@ -526,6 +526,58 @@ a.btn { color: #1B1405; }
   .card, .choice, .opts .opt, .lifecard { transform: none !important; transition: none; }
   .weekly-art img.hero-photo, .life-art img.hero-photo { transform: none; }
 }
+
+/* ---------- Daily Naija Wahala in 2.5D: storm-lit city, ticking Wahala Clock, stamp and tile flips (looks only) ---------- */
+.daily-scene { position: relative; isolation: isolate; overflow: hidden; margin: -14px -14px 0; min-height: 200px; border-radius: 14px 14px 0 0; display: flex; align-items: flex-end; gap: 12px; padding: 14px; color: #fff7e7; background: #10221a; --px: 0px; --py: 0px; --sy: 0px; }
+.daily-scene .weekly-art { z-index: -2; }
+.daily-scene::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 60% 70% at 85% 10%, #ff7a6b40, transparent 70%), linear-gradient(0deg, #07130ef7 8%, #07130e8c 55%, #3a0f0a55); }
+.daily-scene .storm { position: absolute; inset: 0; z-index: -1; background: #fff; opacity: 0; mix-blend-mode: overlay; animation: lightning 9s 1.5s infinite; pointer-events: none; }
+.daily-scene .label { color: #ffdc88; }
+.daily-scene h2 { color: #fff7e7; text-shadow: 0 2px 14px #000c; margin: 2px 0 0; }
+.daily-scene .grow { flex: 1; min-width: 0; }
+.daily-scene .who .face { filter: drop-shadow(0 12px 14px #000c); }
+.daily-scene .btn.ghost { background: #0b1913c4; color: #fff7e7; border-color: #fff4de55; position: absolute; top: 12px; right: 12px; min-height: 40px; padding: 8px 12px; }
+.wclock { flex: none; width: 78px; height: 78px; filter: drop-shadow(0 12px 14px #000b); transform: perspective(300px) rotateY(-14deg) rotateX(6deg); }
+.wclock .rim { fill: #0b1913; stroke: var(--gold-2); stroke-width: 4; }
+.wclock .tick { stroke: #f7f3e8aa; stroke-width: 2; }
+.wclock .hand { stroke: #f7f3e8; stroke-linecap: round; transform-origin: 50px 50px; }
+.wclock .sec { stroke: var(--bad); stroke-width: 1.6; animation: sweep 60s steps(60) infinite; }
+.wclock-text { font: 600 12px var(--font-num); color: #ffdc88; text-align: center; margin-top: 4px; }
+.wclock-wrap { display: flex; flex-direction: column; align-items: center; align-self: flex-start; margin-top: 40px; }
+.daily-teaser { position: relative; overflow: hidden; isolation: isolate; transition: transform .2s, box-shadow .2s; }
+.daily-teaser::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 50% 80% at 100% 0%, #ff7a6b26, transparent 70%); }
+.daily-teaser:hover { transform: translateY(-2px); box-shadow: 0 24px 40px -24px #000, 0 0 0 1px var(--gold); }
+.daily-teaser .tclock { position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; opacity: .9; }
+.daily-teaser .row.between { padding-right: 52px; }
+.daily .grade { display: inline-block; padding: 4px 10px; border: 2.5px solid currentColor; border-radius: 8px; transform: rotate(-4deg); letter-spacing: .02em; }
+.dstats { perspective: 600px; }
+.dstats div { box-shadow: inset 0 -3px 0 #0005, 0 10px 18px -12px #000; transition: transform .2s; }
+.dstats div:hover { transform: translateY(-3px) rotateX(8deg); }
+.dstats div:first-child b { display: inline-block; animation: flicker 1.6s ease-in-out infinite alternate; transform-origin: center bottom; }
+.dgrid { perspective: 500px; }
+.dgrid i { box-shadow: inset 0 -2px 0 #0004; }
+#app.fresh .daily-scene .who .face { animation: pop-in .6s cubic-bezier(.3, 1.5, .5, 1) .25s both; }
+#app.fresh .daily-scene h2 { animation: rise-in .6s cubic-bezier(.2, .8, .2, 1) .15s both; }
+#app.fresh .wclock { animation: clock-in .8s cubic-bezier(.3, 1.4, .5, 1) .3s both; }
+#app.fresh .daily .quote { animation: card-flip .7s cubic-bezier(.2, .8, .2, 1) .2s both; transform-origin: left center; }
+#app.fresh .daily .choice { animation: slide-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+#app.fresh .daily .choice:nth-child(1) { animation-delay: .4s; } #app.fresh .daily .choice:nth-child(2) { animation-delay: .48s; } #app.fresh .daily .choice:nth-child(3) { animation-delay: .56s; } #app.fresh .daily .choice:nth-child(4) { animation-delay: .64s; }
+#app.fresh .daily .grade { animation: stamp .55s cubic-bezier(.3, 1.4, .5, 1) .35s both; }
+#app.fresh .daily .result { animation: pop-in .5s cubic-bezier(.3, 1.4, .5, 1) .1s both; }
+#app.fresh .dstats div { animation: deal-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+#app.fresh .dstats div:nth-child(2) { animation-delay: .08s; } #app.fresh .dstats div:nth-child(3) { animation-delay: .16s; } #app.fresh .dstats div:nth-child(4) { animation-delay: .24s; }
+#app.fresh .dgrid i { animation: tile-flip .5s ease both; animation-delay: calc(var(--i) * 60ms + .5s); }
+@media (max-width: 480px) { .wclock { width: 54px; height: 54px; } .wclock-wrap { margin-top: 48px; } .daily-scene { min-height: 180px; } }
+@keyframes lightning { 0%, 93%, 100% { opacity: 0; } 94% { opacity: .55; } 95% { opacity: .08; } 96.5% { opacity: .4; } }
+@keyframes sweep { to { transform: rotate(360deg); } }
+@keyframes clock-in { from { opacity: 0; transform: perspective(300px) rotateY(-70deg) scale(.6); } }
+@keyframes stamp { from { opacity: 0; transform: rotate(-14deg) scale(2.2); } 70% { transform: rotate(-3deg) scale(.95); } to { transform: rotate(-4deg) scale(1); } }
+@keyframes flicker { from { transform: scale(1) rotate(-2deg); } to { transform: scale(1.08) rotate(2deg); } }
+@keyframes tile-flip { from { transform: rotateX(90deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .daily-scene .storm, .wclock .sec, .dstats div:first-child b { animation: none; }
+  .wclock, .daily .grade { transform: none; } .dstats div:hover, .daily-teaser:hover { transform: none; }
+}
 </style>
 
 <div class="wrap">
@@ -3277,10 +3329,19 @@ function nextWahalaIn() {
   const mins = Math.max(1, Math.ceil((mid - now) / 60000)), h = Math.floor(mins / 60), m = mins % 60;
   return h ? `${h}h ${m}m` : `${m}m`;
 }
-// the daily teaser on the setup screen
+// the Wahala Clock: a little 3D clock that shows the real time; its red hand ticks every second
+function wahalaClock(cls = 'wclock') {
+  const now = new Date(), m = now.getMinutes(), hr = now.getHours() % 12 + m / 60;
+  const ticks = Array.from({ length: 12 }, (_, i) => `<line class="tick" x1="50" y1="12" x2="50" y2="${i % 3 ? 17 : 20}" transform="rotate(${i * 30} 50 50)"/>`).join('');
+  return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><circle class="rim" cx="50" cy="50" r="44"/>${ticks}
+    <line class="hand" x1="50" y1="50" x2="50" y2="30" stroke-width="5" style="transform:rotate(${hr * 30}deg)"/>
+    <line class="hand" x1="50" y1="50" x2="50" y2="20" stroke-width="3.4" style="transform:rotate(${m * 6}deg)"/>
+    <line class="hand sec" x1="50" y1="56" x2="50" y2="16" style="animation-delay:-${now.getSeconds()}s"/><circle cx="50" cy="50" r="4" fill="var(--gold-2)"/></svg>`;
+}
+// the setup-screen teaser
 function wahalaTeaser() {
   const d = loadDaily(), w = wahalaFor(dayNum()), st = liveStreak(d), done = playedToday(d);
-  return `<section class="panel daily-teaser" aria-label="Daily Naija Wahala">
+  return `<section class="panel daily-teaser" aria-label="Daily Naija Wahala">${wahalaClock('wclock tclock')}
     <div class="row between"><span class="label">${LG('Daily Naija Wahala', 'Daily Naija Wahala')} #${dayNum()}</span>${st ? `<span class="streak">🔥 ${st}</span>` : ''}</div>
     ${done ? `<p style="margin:0">${LG(`Done for today. Next wahala in <b id="wahala-clock">${nextWahalaIn()}</b>.`, `You don do today own. Next wahala go land in <b id="wahala-clock">${nextWahalaIn()}</b>.`)}</p>
       <button class="btn ghost" data-act="daily">${LG('See my result', 'See my result')}</button>`
@@ -3291,8 +3352,14 @@ function wahalaTeaser() {
 function dailyView() {
   const d = loadDaily(), n = dayNum(), w = wahalaFor(n), rec = d.hist[dayKey()];
   const art = ICONS[w.art] ? iconArt(w.art, LG(w.who[0], w.who[1])) : face({ ...NPCS[w.art], label: LG(w.who[0], w.who[1]) });
-  const head = `<div class="row between"><span class="label">${LG('Daily Naija Wahala', 'Daily Naija Wahala')} #${n}</span><button class="btn ghost" data-act="daily-close">${S ? LG('Back to my game', 'Go back to my game') : LG('Back', 'Back')}</button></div>
-    <div class="who">${art}<div><div class="label">${esc(LG(w.who[0], w.who[1]))}</div><h2>${esc(LG(w.t[0], w.t[1]))}</h2></div></div>
+  const city = S ? (S.abroad ? 'north' : S.region) : setup.region;
+  const head = `<div class="daily-scene hero-${city}">
+      <div class="weekly-art" aria-hidden="true">${scene(city)}<img class="hero-photo" src="./japa/${city}.webp" alt="" onerror="this.remove()">${heroFx(city)}</div><div class="storm" aria-hidden="true"></div>
+      <button class="btn ghost" data-act="daily-close">${S ? LG('Back to my game', 'Go back to my game') : LG('Back', 'Back')}</button>
+      <div class="grow"><span class="label">${LG('Daily Naija Wahala', 'Daily Naija Wahala')} #${n}</span>
+        <div class="who">${art}<div><div class="label">${esc(LG(w.who[0], w.who[1]))}</div><h2>${esc(LG(w.t[0], w.t[1]))}</h2></div></div></div>
+      <div class="wclock-wrap">${wahalaClock()}<span class="wclock-text">${rec ? LG('next in', 'next one') : LG('today only', 'today only')}</span></div>
+    </div>
     <p class="quote" style="margin:0">${esc(LG(w.x[0], w.x[1]))}</p>`;
   if (!rec) {
     const st = liveStreak(d);
@@ -3303,7 +3370,7 @@ function dailyView() {
   }
   const res = wahalaOutcome(n, rec[1]), o = res.out, st = liveStreak(d), rk = rankOf(d.days);
   const nx = WAHALA_RANKS.find(x => x[0] > d.days);
-  const grid = [...Array(14).keys()].reverse().map(k => { const x = new Date(); x.setDate(x.getDate() - k); const h = d.hist[dayKey(x)]; return `<i class="${h ? 'g' + h[2] : ''}" title="${dayKey(x)}"></i>`; }).join('');
+  const grid = [...Array(14).keys()].reverse().map(k => { const x = new Date(); x.setDate(x.getDate() - k); const h = d.hist[dayKey(x)]; return `<i class="${h ? 'g' + h[2] : ''}" style="--i:${13 - k}" title="${dayKey(x)}"></i>`; }).join('');
   const native = !!navigator.share;
   return `<section class="panel event daily">${head}
     <div class="you-chose"><span class="label">${LG('You chose', 'You choose')}</span> ${esc(LG(w.c[rec[1]].en, w.c[rec[1]].pg))}</div>
@@ -3463,7 +3530,7 @@ function startHeroRotate() {
 }
 // 2.5D parallax: the photo and the weather move at different speeds with the mouse, phone tilt and scrolling
 document.addEventListener('pointermove', e => {
-  const hero = e.target && e.target.closest && e.target.closest('.home-hero, .weekly-hero, .life-art, .ar-home-hero, .ar-turn-head');
+  const hero = e.target && e.target.closest && e.target.closest('.home-hero, .weekly-hero, .life-art, .ar-home-hero, .ar-turn-head, .daily-scene');
   if (hero && hero.closest('#arena-root.calm')) return;
   if (!hero || e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const r = hero.getBoundingClientRect();
@@ -3476,7 +3543,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 addEventListener('deviceorientation', e => {
   if (e.gamma == null || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.querySelectorAll('.home-hero, .weekly-hero, .life-art, .ar-home-hero, .ar-turn-head').forEach(hero => hero.style.setProperty('--px', `${Math.max(-15, Math.min(15, e.gamma)) / 2}px`));
+  document.querySelectorAll('.home-hero, .weekly-hero, .life-art, .ar-home-hero, .ar-turn-head, .daily-scene').forEach(hero => hero.style.setProperty('--px', `${Math.max(-15, Math.min(15, e.gamma)) / 2}px`));
 });
 function setupView() {
   return `${heroView()}${introView()}${wahalaTeaser()}<section class="panel setup" id="setup-panel">
@@ -3555,7 +3622,11 @@ function render() {
   db.textContent = `🔥 ${LANG === 'pg' ? 'Daily wahala' : 'Daily wahala'}${liveStreak() ? ' · ' + liveStreak() : ''}`;
   db.setAttribute('aria-label', dd ? 'Daily Naija Wahala: done today' : 'Daily Naija Wahala: not played today');
   if (showShareGame) { app.innerHTML = shareGameView(); return; }
-  if (showDaily) { app.innerHTML = dailyView(); startWahalaClock(); return; }
+  if (showDaily) {
+    app.innerHTML = dailyView(); startWahalaClock();
+    const step = `daily|${playedToday() ? 1 : 0}`; app.classList.toggle('fresh', step !== lastStep); lastStep = step;
+    return;
+  }
   if (showInstall) { app.innerHTML = installView(); return; }
   if (showHelp) { app.innerHTML = helpView(); return; }
   if (showShare && S) { app.innerHTML = shareView(); return; }
