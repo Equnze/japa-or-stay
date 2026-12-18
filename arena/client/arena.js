@@ -168,7 +168,7 @@
   }
 
   /* ---------- shell and routing ---------- */
-  let current = null, pollTimer = null, opened = false;
+  let current = null, pollTimer = null, opened = false, lastTurnKey = '';
   function shell() {
     root.innerHTML = `<div class="stars" aria-hidden="true"></div><div class="sky" aria-hidden="true">${skyline()}</div>
       <div class="ar-shell"><div class="ar-top" id="ar-top"></div><main id="ar-main" tabindex="-1" aria-live="polite"></main></div>`;
@@ -184,7 +184,9 @@
       ${session ? `<a href="#arena/sync" class="ar-chip-link" aria-label="Sync status">${chip}</a>` : ''}`;
   }
   const main = () => document.getElementById('ar-main');
-  function paint(html) { const m = main(); if (m) m.innerHTML = html; }
+  function paint(html, fresh = true) { const m = main(); if (m) { m.innerHTML = html; m.classList.toggle('ar-fresh', fresh); } }
+  // 2.5D city scene (photo + weather + sky) used on the Arena home and on each turn; looks only
+  const sceneHtml = (city, sky) => `<div class="ar-scene hero-${city}" aria-hidden="true">${typeof scene === 'function' ? scene(city) : ''}<img class="hero-photo" src="./japa/${city}.webp" alt="" onerror="this.remove()">${typeof heroFx === 'function' ? heroFx(city) : ''}${sky ? `<div class="ar-night" style="opacity:${sky.night}"></div>` : ''}</div>`;
   function loading() { paint(`<div class="ar-skel"></div><div class="ar-skel"></div><div class="ar-skel"></div>`); }
   function failure(e, retry) {
     const off = e instanceof Offline;
@@ -307,7 +309,7 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
       return `<button class="ar-item" data-a="go" data-to="#arena/room/${r.id}"><span class="grow"><span class="t">${h(r.name)}</span><span class="s">${h(due)}</span></span>${r.lastRank ? `<span class="ar-rank ${r.lastRank <= 3 ? 'g' + r.lastRank : ''}">${r.lastRank}</span>` : ''}</button>`;
     };
     paint(`${d._fresh ? '' : `<p class="ar-note warn">Offline copy from ${when(d._at)}.</p>`}
-      <section class="ar-hero ar-home-hero ar-reveal"><div class="ar-row2">${face(me.avatar, 'md')}<div><b>${h(me.displayName)}</b><div class="ar-home-record">${me.moneyWins || 0} money crowns · ${me.categoryWins || 0} category wins</div></div></div>
+      <section class="ar-hero ar-home-hero ar-reveal">${sceneHtml('lagos')}<div class="ar-row2">${face(me.avatar, 'md')}<div><b>${h(me.displayName)}</b><div class="ar-home-record">${me.moneyWins || 0} money crowns · ${me.categoryWins || 0} category wins</div></div></div>
         <h1>Who has the most <em>money</em> this week?</h1><p>From a Lagos tech job to a shop in Kano, everyone plays their own Naija life. You get <strong>${BLOCKS} time blocks per turn</strong>. The weekly leaderboard settles who came out on top.</p></section>
       <div class="ar-grid ar-home-grid">
         <button class="ar-panel ar-tile feature" data-a="go" data-to="#arena/create"><span class="ic">✨</span><b>Create Challenge</b><span>Set the rules, invite friends, be the host.</span></button>
@@ -605,10 +607,17 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
   function paintTurn() {
     const t = current.turn, lp = current.lp, room = current.room, T = room.config.turnsPerWeek;
     const r = stepOf(t);
+    const key = `${t.roomId}|${t.turn}|${r.need}|${t.dec.choices.length}|${t.acks}|${t.dec.picks ? 1 : 0}`;
+    const fresh = key !== lastTurnKey; lastTurnKey = key;
+    const paintT = html => paint(html, fresh);
+    const st0 = r.state, city = st0 ? (st0.abroad ? 'north' : st0.region) : 'lagos';
+    const sky = r.need === 'picks' ? { night: +(Math.min(1, t.draft.reduce((a, k) => a + ((CARDS[k] || {}).blocks || 0), 0) / BLOCKS) * .42).toFixed(2), label: '🌅 Morning' }
+      : st0 && st0.phase === 'settle' ? { night: .58, label: '🌙 Night' } : r.need === 'yearEnd' ? { night: 0, label: '☀️ New year' } : { night: .45, label: '🌆 Evening' };
+    if (r.need === 'picks' && sky.night > .14) sky.label = sky.night > .28 ? '🌇 Evening' : '☀️ Afternoon';
     const head = `<div class="ar-back"><a class="ar-link" href="#arena/room/${t.roomId}">← Week dashboard</a></div>
-      <section class="ar-panel"><div class="ar-row2"><div style="flex:1"><div class="ar-small ar-muted">${h(room.name)} · game week ${t.week}</div><h2 style="margin:2px 0 0">Turn ${t.turn} of ${T}</h2></div>
+      <section class="ar-panel ar-turn-head">${sceneHtml(city, sky)}<span class="ar-time">${sky.label}</span><div class="ar-row2"><div style="flex:1"><div class="ar-small ar-muted">${h(room.name)} · game week ${t.week}</div><h2 style="margin:2px 0 0">Turn ${t.turn} of ${T}</h2></div>
         <span class="ar-chip warn"><i></i>Closes in ${left(room.deadline - serverNow())}</span>${online ? '' : '<span class="ar-chip bad"><i></i>Offline: saved on this device</span>'}</div></section>`;
-    if (r.status === 'invalid') { paint(head + `<div class="ar-panel"><p class="ar-err">${h(r.error)}</p><button class="ar-btn" data-a="resetTurn">Start this turn again</button></div>`); return; }
+    if (r.status === 'invalid') { paintT(head + `<div class="ar-panel"><p class="ar-err">${h(r.error)}</p><button class="ar-btn" data-a="resetTurn">Start this turn again</button></div>`); return; }
     const st = r.state;
     const m = R.metrics(st, R.rulesFor(room.rulesVersion));
     const strip = `<div class="ar-row2 ar-small" style="margin:10px 0"><span class="ar-chip">💰 ${S_cur(st)}</span>${R.STAT_KEYS.map(k => `<span class="ar-chip">${STATN[k]} ${k === 'clout' ? m[k].toLocaleString() : m[k]}</span>`).join('')}</div>`;
@@ -632,30 +641,30 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
           <div class="ar-cards">${cards}</div>
           <div class="ar-row2 ar-end" style="margin-top:14px"><button class="ar-btn" data-a="endWeek" ${S.picked.length ? '' : 'disabled'}>End the week</button></div></section>`;
       });
-      paint(head + html); return;
+      paintT(head + html); return;
     }
     if (r.need === 'choice') {
       const v = A.currentEvent(st);
-      paint(head + `<section class="ar-panel ar-event ar-reveal">${st.weekFx && st.weekFx.length ? `<div class="ar-small ar-muted">Your week: </div>${chipsHtml(st.weekFx)}<hr class="ar-sep">` : ''}
+      paintT(head + `<section class="ar-panel ar-event ar-reveal">${st.weekFx && st.weekFx.length ? `<div class="ar-small ar-muted">Your week: </div>${chipsHtml(st.weekFx)}<hr class="ar-sep">` : ''}
         <div class="ar-who">${h(v.who || 'Life happens')}</div><h3>${h(v.title)}</h3><p>${h(v.text)}</p>
         <div class="ar-choices">${v.choices.map((c, i) => `<button class="ar-choice" data-a="choice" data-i="${i}"><b>${h(c.l)}</b>${c.h ? `<small>${h(c.h)}</small>` : ''}</button>`).join('')}</div>${strip}</section>`);
       return;
     }
     if (r.need === 'ack' && st.phase === 'life') {
-      paint(head + `<section class="ar-panel ar-event ar-reveal"><div class="ar-who">What happened</div><p style="font-size:17px">${h(st.result)}</p>${chipsHtml(st.resultFx)}
+      paintT(head + `<section class="ar-panel ar-event ar-reveal"><div class="ar-who">What happened</div><p style="font-size:17px">${h(st.result)}</p>${chipsHtml(st.resultFx)}
         <div class="ar-row2 ar-end" style="margin-top:14px"><button class="ar-btn" data-a="ack">Next</button></div></section>`);
       return;
     }
     if (r.need === 'ack' && st.phase === 'settle') {
       const L = st.ledger || { lines: [] }, ab = L.abroad, tot = L.lines.reduce((a, [, v]) => a + v, 0), f = x => ab ? usd(x) : naira(x);
-      paint(head + `<section class="ar-panel ar-reveal"><h2>Settle-up</h2>${st.settleFx && st.settleFx.length ? chipsHtml(st.settleFx) : ''}
+      paintT(head + `<section class="ar-panel ar-reveal"><h2>Settle-up</h2>${st.settleFx && st.settleFx.length ? chipsHtml(st.settleFx) : ''}
         <table class="ar-ledger"><tbody>${L.lines.map(([k, v]) => `<tr><td>${h(k)}</td><td class="${v < 0 ? 'ar-down' : 'ar-up'}">${v < 0 ? '−' : '+'}${f(Math.abs(v))}</td></tr>`).join('')}<tr class="total"><td>Total</td><td>${tot < 0 ? '−' : '+'}${f(Math.abs(tot))}</td></tr></tbody></table>
         ${strip}<div class="ar-row2 ar-end"><button class="ar-btn" data-a="ack">Finish turn ${t.turn}</button></div></section>`);
       return;
     }
     if (r.need === 'yearEnd') {
       const canJapa = A.view(st, () => japaProgress() >= 2);
-      paint(head + `<section class="ar-panel ar-reveal"><h2>Year 1 is over</h2><p>How does Year 2 begin?</p><div class="ar-choices">
+      paintT(head + `<section class="ar-panel ar-reveal"><h2>Year 1 is over</h2><p>How does Year 2 begin?</p><div class="ar-choices">
         <button class="ar-choice" data-a="yearEnd" data-v="build"><b>Keep building at home</b><small>Open the Build chapter: shop, staff, branches, community.</small></button>
         ${canJapa ? '<button class="ar-choice" data-a="yearEnd" data-v="japa2"><b>Keep trying for the visa</b><small>Year 1 rules continue for another year.</small></button>' : ''}</div></section>`);
     }

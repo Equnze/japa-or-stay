@@ -276,3 +276,70 @@ button.ar-item:hover { background: var(--a-panel2); }
 .ar-top .ar-btn { white-space: nowrap; }
 @media (max-width: 600px) { .ar-hide-sm { display: none; } .ar-top { gap: 8px; } .ar-top .brand { font-size: 16px; } }
 #arena-root .ar-seg button:disabled { opacity: .35; cursor: not-allowed; }
+
+/* ---------- 2.5D Arena: city scenes, depth, tilt, podium and entrance motion (looks only) ---------- */
+.ar-scene { position: absolute; inset: 0; z-index: -2; overflow: hidden; border-radius: inherit; }
+.ar-home-hero, .ar-turn-head { --px: 0px; --py: 0px; }
+.ar-scene .scene { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+.ar-scene img.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 52%; transform: translate(var(--px), var(--py)) scale(1.1); transition: transform .3s ease-out; }
+.ar-night { position: absolute; inset: 0; background: #081433; mix-blend-mode: multiply; transition: opacity .9s ease; }
+.ar-home-hero { position: relative; isolation: isolate; overflow: hidden; background: #10221a; min-height: 240px; display: flex; flex-direction: column; justify-content: flex-end; }
+.ar-home-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(100deg, #07130ef2 14%, #07130ecc 55%, #07130e55), linear-gradient(0deg, #07130ee6, transparent 60%); }
+.ar-turn-head { position: relative; isolation: isolate; overflow: hidden; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; background: #10221a; }
+.ar-turn-head::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(0deg, #07130ef2 10%, #07130e66 70%, #07130e22); }
+.ar-turn-head h2 { text-shadow: 0 2px 12px #000c; }
+.ar-time { position: absolute; top: 10px; right: 10px; padding: 4px 10px; border-radius: 99px; background: #0b1913d9; border: 1px solid #fff4de40; color: #fff4de; font-size: 12.5px; font-weight: 600; }
+.ar-panel { box-shadow: 0 1px 0 #ffffff12 inset, 0 24px 44px -28px #000; }
+.ar-btn { box-shadow: 0 4px 0 #9b6a08, 0 10px 22px -10px rgba(243, 181, 58, .75); transition: transform .12s, box-shadow .12s, filter .12s; }
+.ar-btn.ghost { box-shadow: 0 3px 0 #0007; }
+.ar-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #9b6a08; }
+.ar-btn.ghost:active:not(:disabled) { box-shadow: 0 1px 0 #0007; }
+.ar-cards, .ar-choices, .ar-grid, .ar-seats, .ar-awards { perspective: 900px; }
+.ar-card, .ar-choice, .ar-tile, .ar-seat, .ar-award { --rx: 0deg; --ry: 0deg; --lift: 0px; transform: translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform .18s ease-out, box-shadow .2s, border-color .2s, background .2s; }
+.ar-card:hover:not(:disabled), .ar-choice:hover, .ar-tile:hover, .ar-seat:not(.open):hover, .ar-award:hover { --lift: -3px; box-shadow: 0 16px 28px -16px #000d; }
+.ar-card[aria-pressed=true] { --lift: -4px; box-shadow: inset 0 0 0 1px var(--a-gold), 0 18px 30px -14px rgba(243, 181, 58, .55); }
+.ar-card[aria-pressed=true] .hd .ci { transform: translateZ(16px) scale(1.15); }
+.ar-card .hd .ci { transition: transform .25s; }
+.ar-tile .ic { display: inline-block; transition: transform .25s; }
+.ar-tile:hover .ic { transform: translateZ(22px) scale(1.18); }
+.ar-lrow { transition: background .2s, box-shadow .2s; }
+.ar-lrow:hover { box-shadow: 0 14px 24px -16px #000d; }
+.ar-lrow.ar-me { box-shadow: 0 0 0 1px rgba(243, 181, 58, .35), 0 14px 26px -18px rgba(243, 181, 58, .6); }
+/* the podium as 3D blocks under a spotlight */
+.ar-stage { isolation: isolate; }
+.ar-stage::before { content: ""; position: absolute; inset: -20px 0 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 34% 70% at 50% 0%, rgba(255, 215, 119, .22), transparent 70%), radial-gradient(ellipse 22% 60% at 25% 0%, rgba(132, 149, 255, .14), transparent 70%), radial-gradient(ellipse 22% 60% at 75% 0%, rgba(132, 149, 255, .14), transparent 70%); }
+.ar-podium { perspective: 700px; }
+.ar-pod .step { position: relative; margin-top: 16px; transform-origin: bottom; animation: ar-grow-up .9s cubic-bezier(.2, .8, .2, 1) both; box-shadow: inset -10px 0 0 rgba(0, 0, 0, .14), 0 18px 30px -16px #000; }
+.ar-pod .step::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; border-radius: 10px 10px 0 0; background: inherit; filter: brightness(1.18); transform: perspective(120px) rotateX(45deg); transform-origin: bottom; }
+.ar-pod.p2 .step { animation-delay: .35s; } .ar-pod.p3 .step { animation-delay: .1s; } .ar-pod.p1 .step { animation-delay: .6s; }
+.ar-pod .face { animation: ar-drop .7s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: inherit; filter: drop-shadow(0 12px 12px #000a); }
+.ar-pod.p1 .face { animation-name: ar-drop, ar-bob; animation-duration: .7s, 3.5s; animation-delay: 1.2s, 2s; animation-iteration-count: 1, infinite; animation-timing-function: cubic-bezier(.3, 1.5, .5, 1), ease-in-out; }
+/* entrance motion once per new screen or step */
+#ar-main.ar-fresh .ar-cards .ar-card { animation: ar-deal .5s cubic-bezier(.2, .8, .2, 1) both; }
+#ar-main.ar-fresh .ar-cards .ar-card:nth-child(2n) { animation-delay: .05s; } #ar-main.ar-fresh .ar-cards .ar-card:nth-child(n+3) { animation-delay: .1s; } #ar-main.ar-fresh .ar-cards .ar-card:nth-child(n+5) { animation-delay: .15s; } #ar-main.ar-fresh .ar-cards .ar-card:nth-child(n+7) { animation-delay: .2s; }
+#ar-main.ar-fresh .ar-event { animation: ar-flip .7s cubic-bezier(.2, .8, .2, 1) both; transform-origin: left center; }
+#ar-main.ar-fresh .ar-choice { animation: ar-slide .45s cubic-bezier(.2, .8, .2, 1) both; }
+#ar-main.ar-fresh .ar-choice:nth-child(1) { animation-delay: .3s; } #ar-main.ar-fresh .ar-choice:nth-child(2) { animation-delay: .38s; } #ar-main.ar-fresh .ar-choice:nth-child(3) { animation-delay: .46s; } #ar-main.ar-fresh .ar-choice:nth-child(4) { animation-delay: .54s; }
+#ar-main.ar-fresh .ar-ledger { animation: ar-print .9s cubic-bezier(.2, .8, .2, 1) .15s both; }
+#ar-main.ar-fresh .ar-grid > *, #ar-main.ar-fresh .ar-seats > *, #ar-main.ar-fresh .ar-board > * { animation: ar-rise-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+#ar-main.ar-fresh .ar-grid > :nth-child(n+2), #ar-main.ar-fresh .ar-seats > :nth-child(n+2), #ar-main.ar-fresh .ar-board > :nth-child(n+2) { animation-delay: .06s; }
+#ar-main.ar-fresh .ar-grid > :nth-child(n+3), #ar-main.ar-fresh .ar-seats > :nth-child(n+3), #ar-main.ar-fresh .ar-board > :nth-child(n+3) { animation-delay: .12s; }
+#ar-main.ar-fresh .ar-grid > :nth-child(n+5), #ar-main.ar-fresh .ar-seats > :nth-child(n+5), #ar-main.ar-fresh .ar-board > :nth-child(n+5) { animation-delay: .18s; }
+#ar-main.ar-fresh .ar-stat .ar-bar i { animation: ar-bar-in .9s cubic-bezier(.2, .8, .2, 1) .2s both; }
+#ar-main.ar-fresh .fxc { animation: ar-pop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes ar-grow-up { from { transform: scaleY(0); } }
+@keyframes ar-drop { from { opacity: 0; translate: 0 -40px; scale: .6; } }
+@keyframes ar-bob { 50% { translate: 0 -4px; } }
+@keyframes ar-deal { from { opacity: 0; translate: 0 16px; rotate: x 18deg; scale: .96; } }
+@keyframes ar-flip { from { opacity: 0; transform: perspective(900px) rotateY(-24deg) translateX(-12px); } }
+@keyframes ar-slide { from { opacity: 0; translate: 22px 0; } }
+@keyframes ar-print { from { clip-path: inset(0 0 100% 0); translate: 0 -8px; } to { clip-path: inset(0 0 -10px 0); } }
+@keyframes ar-rise-in { from { opacity: 0; translate: 0 16px; } }
+@keyframes ar-bar-in { from { width: 0; } }
+@keyframes ar-pop { from { opacity: 0; scale: .55; } }
+#arena-root.calm .ar-card, #arena-root.calm .ar-choice, #arena-root.calm .ar-tile, #arena-root.calm .ar-seat, #arena-root.calm .ar-award, #arena-root.calm .ar-scene img.hero-photo { transform: none !important; }
+#arena-root.calm .hero-fx { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #ar-main.ar-fresh *, .ar-pod .step, .ar-pod .face { animation: none !important; }
+  .ar-card, .ar-choice, .ar-tile, .ar-seat, .ar-award, .ar-scene img.hero-photo { transform: none !important; transition: none; }
+}
