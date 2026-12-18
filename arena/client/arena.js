@@ -258,6 +258,11 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
     const weeks = Number(w.value), btns = [...f.querySelectorAll('.ar-seg[data-name="turnsPerWeek"] button')];
     btns.forEach(x => { x.disabled = !R.turnsFit(weeks, Number(x.dataset.v)); x.title = x.disabled ? `A ${weeks}-week challenge fits at most ${Math.floor(R.MAX_TURNS / weeks)} turns a week` : ''; x.setAttribute('aria-label', x.disabled ? `${x.dataset.v} turns: not available for ${weeks} weeks` : `${x.dataset.v} turns`); });
     if (!R.turnsFit(weeks, Number(t.value))) { const best = btns.filter(x => !x.disabled).pop(); if (best) { btns.forEach(x => x.setAttribute('aria-pressed', x === best)); t.value = best.dataset.v; } }
+    const summary = f.querySelector('[data-format-summary]');
+    if (summary) {
+      const days = Number(f.elements.roundHours.value) / 24;
+      summary.textContent = `${weeks} challenge weeks · ${t.value} turns per player each week · ${days} real ${days === 1 ? 'day' : 'days'} per week`;
+    }
   }
   openBtn.addEventListener('click', () => { location.hash = '#arena'; });
   addEventListener('hashchange', route);
@@ -302,9 +307,9 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
       return `<button class="ar-item" data-a="go" data-to="#arena/room/${r.id}"><span class="grow"><span class="t">${h(r.name)}</span><span class="s">${h(due)}</span></span>${r.lastRank ? `<span class="ar-rank ${r.lastRank <= 3 ? 'g' + r.lastRank : ''}">${r.lastRank}</span>` : ''}</button>`;
     };
     paint(`${d._fresh ? '' : `<p class="ar-note warn">Offline copy from ${when(d._at)}.</p>`}
-      <section class="ar-hero ar-reveal"><div class="ar-row2" style="margin-bottom:12px">${face(me.avatar, 'md')}<div><b>${h(me.displayName)}</b><div class="ar-small ar-muted">${me.moneyWins || 0} money crowns · ${me.categoryWins || 0} category wins</div></div></div>
-        <h1>Who has the most <em>money</em> this week?</h1><p>Every player lives their own Naija life: a Lagos tech job, a shop in Kano, a flight to Northland. One table at the end of each game week decides who is winning.</p></section>
-      <div class="ar-grid">
+      <section class="ar-hero ar-home-hero ar-reveal"><div class="ar-row2">${face(me.avatar, 'md')}<div><b>${h(me.displayName)}</b><div class="ar-home-record">${me.moneyWins || 0} money crowns · ${me.categoryWins || 0} category wins</div></div></div>
+        <h1>Who has the most <em>money</em> this week?</h1><p>From a Lagos tech job to a shop in Kano, everyone plays their own Naija life. You get <strong>${BLOCKS} time blocks per turn</strong>. The weekly leaderboard settles who came out on top.</p></section>
+      <div class="ar-grid ar-home-grid">
         <button class="ar-panel ar-tile feature" data-a="go" data-to="#arena/create"><span class="ic">✨</span><b>Create Challenge</b><span>Set the rules, invite friends, be the host.</span></button>
         <button class="ar-panel ar-tile" data-a="go" data-to="#arena/join"><span class="ic">🔑</span><b>Join Challenge</b><span>Use an invite code or browse open rooms.</span></button>
         <button class="ar-panel ar-tile" data-a="go" data-to="#arena/friends">${d.invitations.length + d.friendRequests ? `<span class="count">${d.invitations.length + d.friendRequests}</span>` : ''}<span class="ic">💌</span><b>Invitations & friends</b><span>${d.invitations.length} pending invitation${d.invitations.length === 1 ? '' : 's'}.</span></button>
@@ -327,22 +332,31 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
   /* ---------- 2. Create challenge, 23. Settings (same form) ---------- */
   function configForm(cfg, mode) {
     const c = { ...R.DEFAULTS, ...(cfg || {}) };
-    const seg = (name, opts, val) => `<div class="ar-seg" data-name="${name}" role="group">${opts.map(([v, l]) => `<button type="button" data-a="seg" data-v="${v}" aria-pressed="${String(v) === String(val)}">${l}</button>`).join('')}<input type="hidden" name="${name}" value="${h(val)}"></div>`;
-    return `<form class="ar-panel ar-form" data-form="${mode}">
-      <h2>${mode === 'create' ? 'Create a challenge' : 'Challenge settings'}</h2>
+    const labels = { weeks: 'Challenge length', turnsPerWeek: 'Turns per player each week', roundHours: 'Real time per challenge week', startMoney: 'Starting money', difficulty: 'Difficulty', statsVisibility: 'Who can see life stats', visibility: 'Room visibility', invitePermission: 'Who can invite friends' };
+    const seg = (name, opts, val) => `<div class="ar-seg" data-name="${name}" role="group" aria-label="${labels[name]}">${opts.map(([v, l]) => `<button type="button" data-a="seg" data-v="${v}" aria-pressed="${String(v) === String(val)}">${l}</button>`).join('')}<input type="hidden" name="${name}" value="${h(val)}"></div>`;
+    return `<form class="ar-panel ar-form ar-challenge-form" data-form="${mode}" aria-labelledby="ar-challenge-title">
+      <header class="ar-challenge-heading"><span>Host a Naija life challenge</span><h2 id="ar-challenge-title">${mode === 'create' ? 'Create a challenge' : 'Challenge settings'}</h2><p>Set the rules, then share the room code with your people.</p></header>
+      <fieldset class="ar-config-group"><legend>Room details</legend>
       <label class="ar-field"><span>Challenge name</span><input type="text" name="name" maxlength="40" required value="${h(c.name)}" placeholder="e.g. Friday Hustle League"></label>
       <label class="ar-field"><span>Description <small>(optional)</small></span><textarea name="description" maxlength="200" placeholder="House rules, bragging rights…">${h(c.description)}</textarea></label>
+      </fieldset>
+      <fieldset class="ar-config-group"><legend>Challenge format</legend>
+      <div class="ar-format-note"><strong>${BLOCKS} time blocks per turn</strong><p>One turn plays one week of your character’s life: plan actions, face events, then settle up. Everyone gets the same number of turns.</p><p class="ar-format-summary" data-format-summary aria-live="polite"></p></div>
       <div class="cols">
         <label class="ar-field"><span>Players</span><select name="maxPlayers">${[2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${n === c.maxPlayers ? 'selected' : ''}>${n}</option>`).join('')}<option value="0" ${c.maxPlayers === 0 ? 'selected' : ''}>Unlimited</option></select><small>Unlimited: anyone with the invite can join until you start.</small></label>
         <div class="ar-field"><span>Length</span>${seg('weeks', R.OPTIONS.weeks.map(w => [w, w === 52 ? '52 weeks (a full year)' : `${w} weeks`]), c.weeks)}</div>
-        <div class="ar-field" data-turns><span>Turns per game week</span>${seg('turnsPerWeek', R.OPTIONS.turnsPerWeek.map(w => [w, w]), c.turnsPerWeek)}<small>Each turn is one in-game week: plan cards, face events, settle up. Everyone gets the same number. A life lasts ${R.MAX_TURNS} in-game weeks, so long challenges allow fewer turns a week.</small></div>
-        <div class="ar-field"><span>Each game week lasts</span>${seg('roundHours', [[24, '1 day'], [48, '2 days'], [72, '3 days'], [168, '7 days']], c.roundHours)}<small>Real time. The server clock decides.</small></div>
+        <div class="ar-field" data-turns><span>Turns per player each week</span>${seg('turnsPerWeek', R.OPTIONS.turnsPerWeek.map(w => [w, w]), c.turnsPerWeek)}<small>Longer challenges allow fewer turns each week so a life stays within ${R.MAX_TURNS} turns.</small></div>
+        <div class="ar-field"><span>Real time per challenge week</span>${seg('roundHours', [[24, '1 day'], [48, '2 days'], [72, '3 days'], [168, '7 days']], c.roundHours)}<small>The server clock sets the weekly deadline.</small></div>
       </div>
+      </fieldset>
+      <fieldset class="ar-config-group"><legend>Starting conditions</legend>
       <div class="cols">
         <div class="ar-field"><span>Starting money</span>${seg('startMoney', R.OPTIONS.startMoney.map(v => [v, N(v)]), c.startMoney)}</div>
         <div class="ar-field"><span>Difficulty</span>${seg('difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], c.difficulty)}<small>Same start for everyone: Easy gives more money and energy, Hard less.</small></div>
         <div class="ar-field"><span>Who can see life stats</span>${seg('statsVisibility', [['full', 'Everyone'], ['summary', 'Money only']], c.statsVisibility)}</div>
       </div>
+      </fieldset>
+      <fieldset class="ar-config-group"><legend>Invites and scheduling</legend>
       <div class="cols">
         <div class="ar-field"><span>Room</span>${seg('visibility', [['private', 'Private (code only)'], ['public', 'Public (listed)']], c.visibility)}</div>
         <div class="ar-field"><span>Who can invite friends</span>${seg('invitePermission', [['host', 'Host only'], ['members', 'All members']], c.invitePermission)}</div>
@@ -351,6 +365,7 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
       <label class="ar-check"><input type="checkbox" name="approval" ${c.approval ? 'checked' : ''}><span><b>Approve join requests</b><br><small class="ar-muted">People with the code wait in the lobby until you let them in.</small></span></label>
       <label class="ar-check"><input type="checkbox" name="earlyFinish" ${c.earlyFinish ? 'checked' : ''}><span><b>End the week early when everyone has played</b><br><small class="ar-muted">Otherwise results come at the deadline.</small></span></label>
       <label class="ar-field"><span>Start date <small>(optional)</small></span><input type="datetime-local" name="startAt" value="${c.startAt ? new Date(c.startAt).toISOString().slice(0, 16) : ''}"><small>Leave empty to start by hand when everyone is ready.</small></label>
+      </fieldset>
       <details><summary class="ar-link">Rename the awards</summary><div class="cols" style="margin-top:10px">${R.AWARDS.map(a => `<label class="ar-field"><span>${h(a.name)}</span><input type="text" name="aw_${a.key}" maxlength="28" value="${h((c.awardNames || {})[a.key] || '')}" placeholder="${h(a.name)}"></label>`).join('')}</div><small class="ar-muted">Names only: the scoring stays the same.</small></details>
       <p class="ar-err" role="alert"></p>
       <div class="ar-row2 ar-end"><a class="ar-btn ghost" href="${mode === 'create' ? '#arena' : location.hash.replace('/settings', '')}">Cancel</a><button class="ar-btn" type="submit">${mode === 'create' ? 'Create challenge' : 'Save settings'}</button></div>
@@ -492,7 +507,7 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
     const w = RV.weights;
     paint(`<div class="ar-back"><a class="ar-link" href="#arena/room/${id}">← Back to the challenge</a></div>
       <article class="ar-panel"><h2>How ${h(d.room.name)} works</h2>
-      <h3>The weeks</h3><p>The challenge runs for <b>${c.weeks} game weeks</b>. Each game week lasts <b>${c.roundHours / 24} real day${c.roundHours > 24 ? 's' : ''}</b> on the server clock, not your phone's clock. In each game week every player gets exactly <b>${c.turnsPerWeek} turns</b>. A turn is one in-game week of the normal game: pick cards with your 21 time blocks, face what life throws at you, then settle up (pay, rent, food, debts). Playing faster never gives you more turns.</p>
+      <h3>The weeks</h3><p>The challenge runs for <b>${c.weeks} game weeks</b>. Each game week lasts <b>${c.roundHours / 24} real day${c.roundHours > 24 ? 's' : ''}</b> on the server clock, not your phone's clock. In each game week every player gets exactly <b>${c.turnsPerWeek} turns</b>. A turn is one in-game week of the normal game: pick cards with your ${BLOCKS} time blocks, face what life throws at you, then settle up (pay, rent, food, debts). Playing faster never gives you more turns.</p>
       <p>${c.earlyFinish ? 'If everyone finishes their turns early, the week closes straight away and the results ceremony opens.' : 'Results are announced at the deadline.'} Turns you do not play by the deadline are played by <b>autopilot</b>: it works (or job-hunts) and rests, takes the first option on every event, and keeps building at home at the end of Year 1. Autopilot turns are marked in the history.</p>
       <h3>Offline play</h3><p>Once you have opened a week online, you can play all of that week's remaining turns with no internet. They are saved on your device and sent when you reconnect. The server replays every decision on the same game rules and the same hidden dice, so the numbers can never be edited on a device. Turns that reach the server after the deadline${c.graceMinutes ? ` plus ${c.graceMinutes} minutes of grace` : ''} do not count; a finished week is final and never changes.</p>
       <h3>The money table</h3><p><b>Weekly Money Rank = end-of-week eligible cash.</b> Eligible cash is your naira, plus your dollars at a fixed competition rate of <b>${N(RV.fxRate)} per $1</b> (the same for everyone), minus everything you owe: loan-app debt, credit-card debt, bank-loan repayments still to make and supplier credit. Borrowed money never counts as earned wealth. Net worth (cash plus business, land, house and solar at book value, minus debts) is shown separately.</p>
@@ -608,8 +623,12 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
           const tags = (onLoan ? '<span class="ar-tag neg">borrow to pay</span>' : '') + c.tags().map(x => `<span class="ar-tag ${['Japa', 'Settle'].includes(x) ? 'j' : ['Stay', 'pulls home', 'roots at home'].includes(x) ? 's' : ''}">${h(x)}</span>`).join('');
           return `<button class="ar-card" data-a="card" data-k="${k}" aria-pressed="${on}" ${dis ? 'disabled' : ''}><span class="hd">${cardIcon(k)}<span>${h(c.name)}</span></span><span class="ar-meta"><span>${c.blocks} blocks</span><span>${cost ? cur(cost) : 'free'}</span></span><span class="ar-tags">${tags}</span></button>`;
         }).join('');
-        return `<section class="ar-panel"><div class="ar-row2"><h2 style="flex:1;margin:0">Plan your week</h2><span class="ar-num">${used}/${BLOCKS} blocks · ${cur(cash)} left</span></div>
-          <div class="ar-blocks" style="margin-top:10px" role="progressbar" aria-valuemin="0" aria-valuemax="${BLOCKS}" aria-valuenow="${used}"><i style="width:${used / BLOCKS * 100}%"></i></div>${strip}
+        return `<section class="ar-panel"><h2>Plan your week</h2>
+          <div class="ar-time-budget">
+            <div class="ar-blocks" style="--block-total:${BLOCKS}" aria-hidden="true">${Array.from({ length: BLOCKS }, (_, i) => `<i class="${i < leftB ? 'available' : ''}"></i>`).join('')}</div>
+            <div class="ar-row2"><span><b>${leftB}</b> time ${leftB === 1 ? 'block' : 'blocks'} left</span><span>${used} / ${BLOCKS} used</span></div>
+            <div class="ar-muted">Available to spend: <span class="ar-num">${cur(cash)}</span></div>
+          </div>${strip}
           <div class="ar-cards">${cards}</div>
           <div class="ar-row2 ar-end" style="margin-top:14px"><button class="ar-btn" data-a="endWeek" ${S.picked.length ? '' : 'disabled'}>End the week</button></div></section>`;
       });

@@ -153,7 +153,18 @@ table.ledger tr.total td { border-bottom: 0; font-weight: 700; padding-top: 8px;
 .avopts { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
 .avopts .looks small.note { min-width: 46px; }
 .avopts .swatch { width: 28px; height: 28px; }
-.avtabs { align-self: flex-start; flex-wrap: wrap; }
+.avtabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+.avtabs button { min-height: 44px; padding: 4px 2px; font-size: 14px; white-space: normal; }
+.wardrobe-control { min-height: 44px; font-size: 14px; }
+.fabric-picker { display: grid; gap: 8px; }
+.fabric-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.fabric-options .lookbtn { display: flex; align-items: center; min-width: 0; gap: 8px; text-align: left; white-space: normal; border-radius: 12px; padding: 8px; }
+.fabric-options i { width: 23px; height: 30px; border-radius: 5px; border: 1px solid var(--line); flex: none; }
+.fabric-options strong, .fabric-options small { display: block; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+.fabric-options small { color: var(--ink); font-weight: 400; margin-top: 3px; }
+.avopts .outfit-colours .swatch { width: 44px; height: 44px; }
+.avtabs button:focus-visible, .outfit-colours .swatch:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.wardrobe-control:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 @media (max-width: 480px) { .avbuild { flex-direction: column; align-items: stretch; } .avprev { flex-direction: row; justify-content: center; } }
 .fx { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .fxc { font-family: var(--font-num); font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: var(--chip); color: var(--ink); white-space: nowrap; }
@@ -306,6 +317,99 @@ a.btn { color: #1B1405; }
 .card:focus-visible, button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }
 /* the illustrated scenes and portraits keep their own colours; give them a soft frame on the dark page */
 .scene { box-shadow: 0 0 0 1px var(--line); }
+.weekly-planner .phase-tabs { font-size: 14px; }
+.planner-budget { display: grid; gap: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.planner-budget .row { align-items: baseline; gap: 4px 12px; }
+.planner-budget .budget-left { color: var(--ink); font-size: 14px; }
+.budget-left strong { color: var(--gold-2); font: 700 20px var(--font-num); }
+.planner-budget .budget-used { color: var(--muted); font: 14px var(--font-num); }
+.planner-budget .blocks { display: grid; grid-template-columns: repeat(var(--block-total), minmax(0, 1fr)); gap: 3px; }
+.planner-budget .blocks i { width: auto; height: 13px; }
+.planner-budget .blocks i.used { box-shadow: inset 0 0 0 1px var(--line); }
+.planner-budget .blocks i:nth-child(7n):not(:last-child) { margin-inline-end: 3px; }
+.weekly-planner .card .meta, .weekly-planner .row > .note { font-size: 14px; }
+.weekly-planner .card .meta { flex-wrap: wrap; }
+.weekly-planner .btn { min-height: 44px; }
+.life-stage .phase-tabs { font-size: 14px; }
+.life-stage .label, .life-journal .label { font-size: 14px; letter-spacing: .05em; }
+.life-stage .weekfx, .life-story, .life-stage .result { padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.life-stage .weekfx { gap: 7px; }
+.life-stage .fxc { font-size: 14px; padding: 3px 8px; }
+.life-event-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.life-event-meta span:last-child { color: var(--muted); font-family: var(--font-num); }
+.life-story { display: grid; gap: 10px; background: linear-gradient(145deg, color-mix(in srgb, var(--gold) 7%, var(--bg)), var(--surface-2)); }
+.life-story h2 { font-size: clamp(22px, 5vw, 29px); overflow-wrap: anywhere; }
+.life-story .quote { border-inline-start: 2px solid var(--gold); padding-inline-start: 10px; color: var(--ink); font-style: normal; }
+.life-stage fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.life-stage legend { padding: 0 0 8px; font-weight: 700; }
+.life-stage .choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; min-height: 56px; }
+.life-stage .choice small { grid-column: 1; font-size: 14px; }
+.life-stage .choice strong { font-size: 15px; }
+.life-stage .choice .choice-arrow { grid-column: 2; grid-row: 1 / span 2; color: var(--gold-2); }
+.life-stage .choice:active { transform: translateY(1px); }
+.life-stage .result { border-inline-start: 3px solid var(--good); }
+.life-stage .result p { margin: 4px 0 7px; }
+.life-stage .btn { min-height: 44px; }
+.life-journal ol { list-style: none; padding: 0; margin: 0; }
+.life-journal li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; padding-block: 9px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; font-size: 14px; }
+.life-journal li strong { font-weight: 700; }
+.journal-week { align-self: start; text-align: center; font: 600 14px var(--font-num); background: var(--chip); border-radius: 6px; padding: 3px; }
+.life-journal summary { min-height: 44px; padding: 11px 3px; cursor: pointer; color: var(--ink); }
+.life-journal summary:focus-visible, .life-stage [tabindex="-1"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.settle-stage .phase-tabs, .settle-stage .label { font-size: 14px; }
+.settle-stage h2 { font-size: clamp(24px, 5vw, 30px); }
+.settle-receipt, .settle-market, .settle-stage .weekfx { display: grid; gap: 8px; border: 1px solid var(--line); background: var(--surface-2); border-radius: 14px; padding: 12px; }
+.settle-totals, .settle-rates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.settle-totals > div, .settle-rates > div { display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); padding: 8px; }
+.settle-totals .settle-net { grid-column: 1 / -1; border-color: color-mix(in srgb, var(--gold) 52%, var(--line)); background: color-mix(in srgb, var(--gold) 7%, var(--surface-2)); }
+.settle-stage dt { font-size: 14px; color: var(--muted); }
+.settle-stage dd { margin: 0; font: 600 16px var(--font-num); overflow-wrap: anywhere; }
+.settle-stage .settle-net dd { font-size: clamp(23px, 6vw, 31px); }
+.settle-stage .ledger { table-layout: fixed; font-size: 14px; }
+.settle-stage .ledger caption { text-align: left; font-weight: 700; padding-block: 5px; }
+.settle-stage .ledger th { text-align: left; font-weight: 500; padding: 7px 8px 7px 0; border-bottom: 1px dashed var(--line); overflow-wrap: anywhere; }
+.settle-stage .ledger td { width: 42%; overflow-wrap: anywhere; }
+.settle-stage .ledger tr:last-child > * { border-bottom: 0; }
+.settle-stage .weekfx .fxc, .settle-market p { font-size: 14px; }
+.settle-market p { color: var(--muted); margin: 0; }
+.settle-stage .btn { min-height: 44px; }
+.weekly-board { gap: 14px; }
+.weekly-hero { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; color: #f7f3e8; background: #10221a; }
+.weekly-hero > .scene, .weekly-skyline { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+.weekly-skyline { background-position: center 45%; background-size: cover; }
+.weekly-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #07130e72, #07130ef5 82%); }
+.weekly-hero .label { color: #e1e9df; font-size: 14px; letter-spacing: .04em; }
+.weekly-hero-body { padding: 56px 12px 12px; display: grid; gap: 9px; }
+.weekly-hero-body h2 { font-size: clamp(22px, 5vw, 29px); overflow-wrap: anywhere; text-wrap: wrap; }
+.weekly-hero-body .me { align-items: center; }
+.weekly-hero-body .tag { margin: 0; font-size: 14px; color: #ffdc88; background: #332a14; white-space: normal; }
+.weekly-hero-body .lookbtn { color: #f7f3e8; background: #18291f; border-color: #789182; }
+.weekly-board #weekly-wardrobe, .weekly-board .resolve, .weekly-board .track, .weekly-board .money > div, .weekly-board .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px; min-width: 0; }
+.weekly-board .money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.weekly-board .money > div:first-child { grid-column: 1 / -1; }
+.weekly-board .money .label, .weekly-board .resolve .label { font-size: 14px; letter-spacing: .04em; }
+.weekly-board .money .num { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.weekly-board .money > div:first-child .num { font-size: clamp(25px, 6vw, 34px); }
+.weekly-board .stats { gap: 7px; }
+.weekly-board .stat { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; font-size: 14px; }
+.weekly-board .stat .v { font-size: 14px; }
+.weekly-board .stat .bar { grid-column: 1 / -1; }
+.weekly-board .clout-value { font-family: var(--font-num); grid-column: 1 / -1; overflow-wrap: anywhere; }
+.weekly-board .resolve { gap: 10px; }
+.weekly-board .ends { font-size: 14px; }
+.weekly-board .tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.weekly-board .track h3, .weekly-board .track ul { font-size: 14px; }
+.weekly-board .track li { display: grid; grid-template-columns: 11px minmax(0, 1fr); align-items: baseline; overflow-wrap: anywhere; }
+.weekly-board .track li.note { display: block; }
+.weekly-board .track li.ok::before { content: '✓'; width: auto; height: auto; border: 0; background: none; color: var(--good); font-weight: 800; }
+.track-count { display: block; color: var(--muted); font: 600 14px var(--font-num); margin-block: 3px 7px; }
+@media (min-width: 500px) {
+  .weekly-hero-body { padding: 78px 15px 15px; }
+  .weekly-board .money { grid-template-columns: 1.3fr 1fr .85fr; }
+  .weekly-board .money > div:first-child { grid-column: auto; }
+}
+@media (max-width: 350px) { .weekly-board .tracks { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .weekly-board .bar i, .weekly-board .meter b { transition: none; } }
 </style>
 
 <div class="wrap">
@@ -1998,13 +2102,27 @@ const AV_SKINS = ['#3A2315', '#4B2C1B', '#603923', '#77492D', '#91603A', '#AD7B5
 const AV_HAIRCOL = ['#15100D', '#3A2418', '#6B3A1F', '#B98A4A'];
 const AV_OUTCOL = [['#0E7A4C', '#E8A317'], ['#1F4E8C', '#F2C230'], ['#B3261E', '#F6E7C1'], ['#6B3FA0', '#F2C230'], ['#D9921A', '#1F4E8C'], ['#1E1C1A', '#D4A017'], ['#EDE8DD', '#1E7A4C']];
 const AV_OPTS = {
-  body: { f: 'Woman', m: 'Man' },
+  body: { f: 'Female', m: 'Male' },
   hair: { braids: 'Braids', locs: 'Locs', twists: 'Twists', afro: 'Afro', puff: 'Puff', cornrows: 'Cornrows', lowcut: 'Low cut', fade: 'Fade', bald: 'Bald' },
   head: { none: 'None', gele: 'Gele', fila: 'Fila', kufi: 'Kufi', hijab: 'Hijab', beanie: 'Beanie', cap: 'Cap' },
   outfit: { ankara: 'Ankara', shirt: 'Shirt', tee: 'T-shirt', kaftan: 'Kaftan' },
   extras: { glasses: 'Glasses', earrings: 'Earrings', beard: 'Beard', necklace: 'Necklace' }
 };
 const AV_DEFAULT = { body: 'f', skin: 2, hair: 'braids', hc: 0, head: 'none', outfit: 'ankara', oc: 0, glasses: false, earrings: true, beard: false, necklace: false };
+const AV_FABRICS = {
+  f: [
+    ['ankara', 'Ankara', 'repeating-linear-gradient(45deg,#a64625 0 4px,#e9ac45 4px 6px,#255843 6px 10px)', 'Fitted sweetheart neckline'],
+    ['satin', 'Satin', 'linear-gradient(135deg,#511527,#c2526f,#711c3c)', 'Soft draped neckline'],
+    ['aso-oke', 'Aso Oke', 'repeating-linear-gradient(135deg,#195d41 0 4px,#c7a650 4px 6px)', 'Woven one-shoulder cut']
+  ],
+  m: [
+    ['ankara', 'Ankara', 'repeating-linear-gradient(45deg,#194e38 0 4px,#e4a747 4px 6px)', 'Tailored print shirt'],
+    ['linen', 'Linen', 'repeating-linear-gradient(90deg,#eadbc0 0 3px,#c5b18f 3px 4px)', 'Light band-collar shirt'],
+    ['adire', 'Adire', 'repeating-linear-gradient(135deg,#24477d 0 4px,#8ca9d4 4px 6px)', 'Indigo-dyed tunic']
+  ]
+};
+const fabricsFor = body => body === 'm' ? AV_FABRICS.m : AV_FABRICS.f;
+const tailoredFabric = a => fabricsFor(a.body).some(([key]) => key === a.outfit);
 // Old saves stored one "look" word and a skin colour: turn that into an avatar
 const LEGACY_LOOK = { short: { body: 'm', hair: 'lowcut', earrings: false }, braids: { body: 'f', hair: 'braids' }, gele: { body: 'f', hair: 'puff', head: 'gele' }, fila: { body: 'm', hair: 'lowcut', head: 'fila', earrings: false } };
 function avOf(st) {
@@ -2070,8 +2188,23 @@ function avatar(a, cls = '') {
   const headPath = f ? 'M31 42 C31 28 39 22 50 22 C61 22 69 28 69 42 C69 53 63.5 63.4 50 66 C36.5 63.4 31 53 31 42Z'
     : 'M30.4 42 C30.4 28 39 22 50 22 C61 22 69.6 28 69.6 42 C69.6 52 66.4 60.6 58.4 64.8 Q50 68 41.6 64.8 C33.6 60.6 30.4 52 30.4 42Z';
   const bodyPath = f ? 'M14 104 C15 84 28 74.5 41.5 72 Q50 75.5 58.5 72 C72 74.5 85 84 86 104Z' : 'M7 104 C9 82 25 72.5 40.5 71 Q50 74.5 59.5 71 C75 72.5 91 82 93 104Z';
+  const fitted = 'M23 104 Q27 98 29 91 L31 77 Q35 73 40 72 L44 83 Q50 79 56 83 L60 72 Q65 73 69 77 L71 91 Q73 98 77 104Z';
+  const satin = 'M22 104 Q31 95 34 83 L35 75 L38 74 L41 83 Q51 92 61 83 L64 74 L67 76 L67 87 Q70 99 78 104Z';
+  const woven = 'M20 104 Q31 99 32 89 L33 85 Q52 82 63 72 Q70 73 75 80 L70 93 Q71 99 79 104Z';
+  const material = tailoredFabric(a) ? a.outfit : (Object.hasOwn(AV_OPTS.outfit, a.outfit) ? a.outfit : 'ankara');
+  const silhouette = f ? ({ ankara: fitted, satin, 'aso-oke': woven }[material] || bodyPath) : bodyPath;
+  const fabricDefs = {
+    satin: `<linearGradient id="${id}t" x2="90%" y2="65%"><stop stop-color="${ocd}"/><stop offset=".48" stop-color="${ocl}"/><stop offset=".58" stop-color="${oc}"/><stop offset="1" stop-color="${ocd}"/></linearGradient>`,
+    'aso-oke': `<pattern id="${id}t" width="7" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)"><rect width="7" height="6" fill="${oc}"/><path d="M0 1h7M0 3h7" stroke="${acc}" stroke-width=".7"/><path d="M1 0v6M4 0v6" stroke="${ocd}" stroke-width=".4"/></pattern>`,
+    linen: `<pattern id="${id}t" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="${ocl}"/><path d="M1 0v4M0 2h4" stroke="${ocd}" stroke-width=".35" opacity=".55"/></pattern>`,
+    adire: `<pattern id="${id}t" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${oc}"/><path d="M6 1l4 5-4 5-4-5Z M4 6h4 M6 4v4" fill="none" stroke="${ocl}" stroke-width="1.1" stroke-dasharray="1.4 1"/></pattern>`
+  };
   const outfits = {
-    ankara: `<path d="${bodyPath}" fill="url(#${id}p)"/><path d="M40.6 71.6 Q50 82.5 59.4 71.6Z" fill="${dk}"/><path d="M40.6 71.6 Q50 82.5 59.4 71.6" stroke="${acc}" stroke-width="1.4" fill="none"/>`,
+    ankara: f ? `<path d="${silhouette}" fill="url(#${id}p)" stroke="${ocd}" stroke-width=".6"/>` : `<path d="${bodyPath}" fill="url(#${id}p)"/><path d="M40.6 71.6 Q50 82.5 59.4 71.6Z" fill="${dk}"/><path d="M40.6 71.6 Q50 82.5 59.4 71.6" stroke="${acc}" stroke-width="1.4" fill="none"/>`,
+    satin: `<path d="${silhouette}" fill="url(#${id}t)"/><path d="M41 86 Q50 94 61 86 M35 97 Q49 99 65 92" fill="none" stroke="${ocl}" opacity=".55"/>`,
+    'aso-oke': `<path d="${silhouette}" fill="url(#${id}t)"/><path d="M33 85 Q52 82 63 72" stroke="${acc}" stroke-width="1.4" fill="none"/>`,
+    linen: `<path d="${bodyPath}" fill="url(#${id}t)"/><path d="M41 72 Q50 80 59 72 L56 76 Q50 83 44 76Z" fill="${ocd}"/><path d="M50 80v24" stroke="${ocd}" stroke-width="1"/><circle cx="52" cy="85" r=".9" fill="${acc}"/><circle cx="52" cy="93" r=".9" fill="${acc}"/>`,
+    adire: `<path d="${bodyPath}" fill="url(#${id}t)"/><path d="M42 72 Q50 80 58 72 M50 77v18" stroke="${ocl}" stroke-width="2" fill="none"/>`,
     shirt: `<path d="${bodyPath}" fill="${oc}"/><path d="M44 71.6 L50 81 L56 71.6Z" fill="${dk}"/>${both(`<path d="M41.4 70.6 L50 81 L44.4 84.4 L38.2 74.6Z" fill="${ocl}" stroke="${ocd}" stroke-width=".5"/>`)}<path d="M50 81 V104" stroke="${ocd}" stroke-width=".8"/><circle cx="50" cy="88" r=".9" fill="${ocd}"/><circle cx="50" cy="96" r=".9" fill="${ocd}"/>`,
     tee: `<path d="${bodyPath}" fill="${oc}"/><path d="M42.6 71.6 Q50 78.4 57.4 71.6Z" fill="${dk}"/><path d="M42.2 71.4 Q50 79.4 57.8 71.4" stroke="${ocd}" stroke-width="2" fill="none"/>`,
     kaftan: `<path d="${bodyPath}" fill="${oc}"/><path d="M42.4 71.6 Q50 79.6 57.6 71.6Z" fill="${dk}"/><path d="M41.4 71.2 Q50 81 58.6 71.2" stroke="${acc}" stroke-width="1.7" fill="none"/><path d="M50 80.4 V104" stroke="${acc}" stroke-width="1.5" stroke-dasharray="1.8 1.2"/>${both(`<path d="M44 76 Q47 82 50 83" stroke="${acc}" stroke-width=".8" fill="none" stroke-dasharray="1 1"/>`)}`
@@ -2108,10 +2241,12 @@ function avatar(a, cls = '') {
     <linearGradient id="${id}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".12"/><stop offset="1" stop-color="#000000" stop-opacity=".24"/></linearGradient>
     <pattern id="${id}h" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="${hc}"/><circle cx="1" cy="1" r=".55" fill="${hl}" opacity=".55"/><circle cx="2.4" cy="2.3" r=".4" fill="${hl}" opacity=".35"/></pattern>
     <pattern id="${id}p" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${oc}"/><circle cx="6" cy="6" r="3.3" fill="${acc}"/><circle cx="6" cy="6" r="1.5" fill="${oc}"/><path d="M0 0 L1.6 1.6 L0 3.2 Z M12 0 L10.4 1.6 L12 3.2Z M0 12 L1.6 10.4 L0 8.8Z M12 12 L10.4 10.4 L12 8.8Z" fill="${acc}" opacity=".8"/></pattern></defs>
+    ${fabricDefs[material] ? `<defs>${fabricDefs[material]}</defs>` : ''}
     <g clip-path="url(#${id}c)"><rect width="100" height="100" fill="var(--portrait-bg)"/><rect width="100" height="100" fill="url(#${id}b)"/>
     ${covered ? '' : (back[hair] || '')}${hat[0]}
     <path d="M42.4 56 V80 H57.6 V56Z" fill="${dk}"/>
-    ${outfits[a.outfit] || outfits.ankara}<path d="${bodyPath}" fill="url(#${id}o)"/>
+    ${f && tailoredFabric(a) ? `<path d="${bodyPath}" fill="${sk}"/>` : ''}
+    ${outfits[material]}<path d="${silhouette}" fill="url(#${id}o)"/>
     <path d="M42.4 61.6 Q50 68 57.6 61.6 V65.6 Q50 71 42.4 65.6Z" fill="${dkr}" opacity=".45"/>
     ${ears}<path d="${headPath}" fill="url(#${id}s)"/>
     <ellipse cx="46" cy="31" rx="7" ry="3" fill="#fff" opacity=".07"/>
@@ -2482,20 +2617,34 @@ function helpView() {
   </section>`;
 }
 let setup = { name: 'Ada', region: 'enugu', trait: 'hustler', av: { ...AV_DEFAULT } };
+let wardrobeOpen = false;
 const app = document.getElementById('app');
 
 function statBar(key, v) {
-  return `<div class="stat"><span>${t(key)}</span><span class="bar" role="meter" aria-label="${t(key)}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i class="${v < 25 ? 'low' : ''}" style="width:${v}%"></i></span><span class="v">${v}</span></div>`;
+  return `<div class="stat"><span>${t(key)}</span><span class="v" aria-hidden="true">${v}</span><span class="bar" role="meter" aria-label="${t(key)}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i class="${v < 25 ? 'low' : ''}" style="width:${v}%"></i></span></div>`;
+}
+function weeklyChecklist(side, title, items) {
+  const done = items.filter(([complete]) => complete).length;
+  return `<div class="track ${side}"><h3>${title}</h3><span class="track-count">${done}/${items.length} ${LANG === 'pg' ? 'don do' : 'done'}</span>
+    <ul>${items.map(([complete, text]) => `<li class="${complete ? 'ok' : ''}" aria-label="${esc(`${text} — ${complete ? 'complete' : 'not complete'}`)}">${esc(text)}</li>`).join('')}</ul></div>`;
 }
 function board() {
   const pofNaira = POF_USD * S.fx;
+  const city = S.abroad ? 'north' : S.region;
+  const week = Math.min(S.week, lastWeek());
   return `
-  <section class="panel" aria-label="Status">
-    ${scene(S.abroad ? 'north' : S.region)}
-    <div class="row between">
-      <div class="me">${playerFace()}<div><span class="label">${t('week')} ${Math.min(S.week, lastWeek())} of ${lastWeek()} · ${month()}${S.abroad ? ` · ${weeksAbroad()} weeks abroad` : ''}</span><h2>${esc(S.name)} in ${S.abroad ? 'Northland' : REG().name}</h2></div></div>
-      <span class="tag">${TRAITS[S.trait].name}${S.job ? ' · employed' : ''}${S.streetSmart ? ' · Street Smart' : ''}</span>
+  <section class="panel weekly-board" aria-label="${LANG === 'pg' ? 'Your week' : 'Weekly status'}">
+    <div class="weekly-hero">
+      <div aria-hidden="true">${scene(city)}<div class="weekly-skyline" style="background-image:url('./japa/${city}.webp')"></div></div>
+      <div class="weekly-hero-body">
+        <div class="me">${playerFace()}<div><span class="label">${t('week')} ${week} of ${lastWeek()} · ${month()}${S.abroad ? ` · ${weeksAbroad()} weeks abroad` : ''}</span><h2>${esc(S.name)} in ${S.abroad ? 'Northland' : REG().name}</h2></div></div>
+        <div class="row between">
+          <span class="tag">${TRAITS[S.trait].name}${S.job ? ' · employed' : ''}${S.streetSmart ? ' · Street Smart' : ''}</span>
+          ${S.phase !== 'end' ? `<button type="button" class="lookbtn wardrobe-control" data-act="wardrobe" aria-expanded="${wardrobeOpen}" ${wardrobeOpen ? 'aria-controls="weekly-wardrobe"' : ''}>${LANG === 'pg' ? 'Change cloth' : 'Wardrobe'}</button>` : ''}
+        </div>
+      </div>
     </div>
+    ${S.phase !== 'end' && wardrobeOpen ? `<div id="weekly-wardrobe">${fabricPicker(avOf(S), 'wear')}</div>` : ''}
     <div class="money">
       ${S.abroad ? `<div><span class="label">${t('cashAb')}</span><span class="num big">${usd(S.usd)}</span></div>
       <div><span class="label">${t('homeAcct')}</span><span class="num big">${naira(S.money)}</span></div>`
@@ -2508,7 +2657,7 @@ function board() {
     ${S.abroad && S.abroad.strikes > 0 ? `<div class="note neg">Visa warnings: ${S.abroad.strikes} of 3. A third warning cancels your visa.</div>` : ''}
     ${S.build ? `<div class="note">Shop reputation ${S.build.rep}/100 · ${S.build.staff} staff · ${S.build.lease ? 'main shop lease paid' : 'renting the shop'}${S.build.loanWeeks ? ` · bank loan: ${S.build.loanWeeks} weeks left` : ''}${S.build.supplier ? ` · owe supplier ${naira(S.build.supplier)}` : ''}</div>` : ''}
     <div class="stats">${['energy', 'mood', 'health', 'family', 'community'].map(k => statBar(k, S[k])).join('')}
-      <div class="stat"><span>${t('clout')}</span><span class="num" style="font-size:13px">${S.clout.toLocaleString()} fans</span><span></span></div>
+      <div class="stat"><span>${t('clout')}</span><span class="clout-value">${S.clout.toLocaleString()} fans</span></div>
     </div>
     <div class="resolve">
       <span class="label">${t('resolve')}</span>
@@ -2530,18 +2679,18 @@ function board() {
         <li class="${S.abroad.remitted >= 3000 ? 'ok' : ''}">Remittance Hero: sent home ${usd(S.abroad.remitted)} of $3,000</li>
       </ul></div>
     </div>` : S.build ? buildTracks() : `<div class="tracks">
-      <div class="track j"><h3>${t('jtrack')}</h3><ul>
-        <li class="${S.passport ? 'ok' : ''}">International passport</li>
-        <li class="${S.ielts >= 6.5 ? 'ok' : ''}">English test 6.5${S.ielts ? ` (best ${S.ielts})` : ''}</li>
-        <li class="${S.offer ? 'ok' : ''}">Sponsored job offer</li>
-        <li class="${S.usd >= POF_USD ? 'ok' : ''}">Proof of funds ${usd(POF_USD)} (≈${naira(pofNaira)})</li>
-      </ul></div>
-      <div class="track s"><h3>${t('strack')}</h3><ul>
-        <li class="${S.job ? 'ok' : ''}">Steady job</li>
-        <li class="${S.biz >= 6 ? 'ok' : ''}">Business level 6 (now ${S.biz})</li>
-        <li class="${S.money >= price(1200000) ? 'ok' : ''}">${naira(price(1200000))} for a shop lease</li>
-        <li class="${S.community >= 60 ? 'ok' : ''}">Community 60+</li>
-      </ul></div>
+      ${weeklyChecklist('j', t('jtrack'), [
+        [S.passport, 'International passport'],
+        [S.ielts >= 6.5, `English test 6.5${S.ielts ? ` (best ${S.ielts})` : ''}`],
+        [S.offer, 'Sponsored job offer'],
+        [S.usd >= POF_USD, `Proof of funds ${usd(POF_USD)} (≈${naira(pofNaira)})`]
+      ])}
+      ${weeklyChecklist('s', t('strack'), [
+        [S.job, 'Steady job'],
+        [S.biz >= 6, `Business level 6 (now ${S.biz})`],
+        [S.money >= price(1200000), `${naira(price(1200000))} for a shop lease`],
+        [S.community >= 60, 'Community 60+']
+      ])}
     </div>`}
   </section>`;
 }
@@ -2564,7 +2713,7 @@ function buildTracks() {
 }
 function tabs(on) {
   const ph = [['plan', t('plan')], ['life', t('life')], ['settle', t('settle')]];
-  return `<div class="phase-tabs" aria-label="Weekly loop">${ph.map(([k, l]) => `<span class="${k === on ? 'on' : ''}">${l}</span>`).join('')}</div>`;
+  return `<div class="phase-tabs" role="group" aria-label="Weekly loop">${ph.map(([k, l]) => `<span${k === on ? ' class="on" aria-current="step"' : ''}>${l}</span>`).join('')}</div>`;
 }
 function planView() {
   const used = blocksUsed(), left = BLOCKS - used, cash = wallet() - moneyCommitted();
@@ -2575,12 +2724,18 @@ function planView() {
     const tags = (onLoan ? `<span class="tag neg">${t('loanTag')}</span>` : '') + c.tags().map(x => `<span class="tag ${['Japa', 'Settle'].includes(x) ? 'j' : ['Stay', 'pulls home', 'roots at home'].includes(x) ? 's' : ''}">${x}</span>`).join('');
     return `<button class="card" data-act="card" data-k="${k}" aria-pressed="${on}" ${dis ? 'disabled' : ''}>
       <span class="head">${cardIcon(k)}<span class="t">${c.name}</span></span>
-      <span class="meta"><span>${c.blocks} blocks</span><span>${cost ? cur(cost) : 'free'}</span></span>
+      <span class="meta"><span>${c.blocks} ${c.blocks === 1 ? 'block' : 'blocks'}</span><span>${cost ? cur(cost) : 'free'}</span></span>
       <span class="tags">${tags}</span></button>`;
   }).join('');
-  return `<section class="panel">${tabs('plan')}
-    <div class="row between"><h2>${t('planTitle')}</h2><span class="num" style="font-size:13px">${left} ${t('blocksLeft')}</span></div>
-    <div class="blocks" aria-hidden="true">${Array.from({ length: BLOCKS }, (_, i) => `<i class="${i < used ? 'used' : ''}"></i>`).join('')}</div>
+  return `<section class="panel weekly-planner" aria-labelledby="plan-week-title">${tabs('plan')}
+    <h2 id="plan-week-title">${t('planTitle')}</h2>
+    <div class="planner-budget">
+      <div class="row between">
+        <span class="budget-left"><strong>${left}</strong> ${LANG === 'en' && left === 1 ? 'time block left' : t('blocksLeft')}</span>
+        <span class="budget-used">${used} / ${BLOCKS} ${LANG === 'pg' ? 'don use' : 'used'}</span>
+      </div>
+      <div class="blocks" style="--block-total:${BLOCKS}" aria-hidden="true">${Array.from({ length: BLOCKS }, (_, i) => `<i class="${i < used ? 'used' : ''}"></i>`).join('')}</div>
+    </div>
     <div class="cards">${cards}</div>
     <div class="row between"><span class="note">${S.picked.length ? `Spending ${cur(moneyCommitted())} this week` : t('noCards')}</span>
       <button class="btn" data-act="end" ${S.picked.length ? '' : 'disabled'}>${t('endWeek')}</button></div>
@@ -2588,26 +2743,50 @@ function planView() {
 }
 function lifeView() {
   const q = S.queue[0]; const v = eventView(q);
+  const pg = LANG === 'pg', remaining = S.queue.length - 1;
+  const nextLabel = S.ending ? t('cont') : remaining ? (pg ? 'Next matter' : 'Next event') : (pg ? 'Go settle up' : 'Go to settle up');
   const body = S.result
-    ? `<div class="result">${esc(S.result)}${chipsHtml(S.resultFx)}</div><button class="btn" data-act="next">${t('cont')}</button>`
-    : `<div class="choices">${v.choices.map((c, i) => `<button class="choice" data-act="choose" data-i="${i}"><span>${esc(c.l)}</span>${c.h ? `<small>${esc(c.h)}</small>` : ''}</button>`).join('')}</div>`;
-  return `<section class="panel event">${tabs('life')}
+    ? `<div class="result" tabindex="-1" id="life-outcome"><strong>${pg ? 'Na wetin happen' : 'What your choice did'}</strong><p>${esc(S.result)}</p>${chipsHtml(S.resultFx)}</div>
+       <button class="btn" data-act="next">${nextLabel} <span aria-hidden="true">→</span></button>`
+    : `<fieldset><legend>${pg ? 'Wetin you go do?' : 'What will you do?'}</legend><div class="choices">${v.choices.map((c, i) => `<button class="choice" data-act="choose" data-i="${i}"><strong>${esc(c.l)}</strong>${c.h ? `<small>${esc(c.h)}</small>` : ''}<span class="choice-arrow" aria-hidden="true">→</span></button>`).join('')}</div></fieldset>`;
+  return `<section class="panel event life-stage" aria-labelledby="life-event-title">${tabs('life')}
     ${S.weekFx && S.weekFx.length ? `<div class="weekfx"><span class="label">${t('yourWeek')}</span>${chipsHtml(S.weekFx)}</div>` : ''}
-    <div class="who">${eventArt(q.id, v.who, q.p)}<div><div class="label">${esc(v.who)}</div><h2>${esc(v.title)}</h2></div></div>
-    <p class="quote" style="margin:0">${esc(v.text)}</p>${body}
-    ${S.queue.length > 1 ? `<span class="note">${S.queue.length - 1} more this week</span>` : ''}</section>`;
+    <div class="life-story">
+      <div class="life-event-meta"><span class="label">${pg ? 'Wetin land this week' : 'This week’s event'}</span>${remaining ? `<span>${remaining} ${pg ? 'more dey' : 'more after this'}</span>` : ''}</div>
+      <div class="who">${eventArt(q.id, v.who, q.p)}<div><div class="label">${esc(v.who)}</div><h2 id="life-event-title" tabindex="-1">${esc(v.title)}</h2></div></div>
+      <p class="quote" style="margin:0">${esc(v.text)}</p>
+    </div>${body}</section>`;
 }
 function settleView() {
-  const L = S.ledger; const net = L.lines.reduce((a, [, v]) => a + v, 0);
-  return `<section class="panel">${tabs('settle')}
-    <h2>${t('settleTitle')}</h2>
-    <table class="ledger">${L.lines.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '+' : ''}${cur(v)}</td></tr>`).join('')}
-      <tr class="total"><td>Net this settle-up</td><td class="${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${cur(net)}</td></tr></table>
+  const L = S.ledger, pg = LANG === 'pg';
+  const incoming = L.lines.reduce((sum, [, v]) => sum + Math.max(0, v), 0);
+  const outgoing = L.lines.reduce((sum, [, v]) => sum + Math.max(0, -v), 0);
+  const net = incoming - outgoing;
+  const signed = v => `${v > 0 ? '+' : ''}${cur(v)}`;
+  const tone = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+  const marketNote = L.abroad
+    ? (pg ? 'Na this rate dem use change dollars to naira for money wey you send home.' : 'This rate tells you how much naira each dollar you send home is worth.')
+    : S.build ? (pg ? 'Shop prices and the cost to run am dey rise together.' : 'Shop prices rise with inflation, but so do your costs.')
+      : S.job ? (pg ? 'Prices fit rise, but your salary no dey rise with dem.' : 'Your salary does not rise with inflation.') : '';
+  return `<section class="panel settle-stage" aria-labelledby="settle-week-title">${tabs('settle')}
+    <div><span class="label">${t('week')} ${S.week} · ${month()}</span><h2 id="settle-week-title">${t('settleTitle')}</h2></div>
+    <div class="settle-receipt">
+      <dl class="settle-totals">
+        <div class="settle-net"><dt>${pg ? 'Balance for this settle-up' : 'Net this settle-up'}</dt><dd class="${tone(net)}">${signed(net)}</dd></div>
+        <div><dt>${pg ? 'Money wey enter' : 'Money in'}</dt><dd class="${tone(incoming)}">${cur(incoming)}</dd></div>
+        <div><dt>${pg ? 'Wetin comot' : 'Costs & deductions'}</dt><dd class="${tone(-outgoing)}">${cur(outgoing)}</dd></div>
+      </dl>
+      ${L.lines.length ? `<table class="ledger"><caption>${pg ? 'How e take go' : 'Receipt breakdown'}</caption><tbody>${L.lines.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td class="${tone(v)}">${signed(v)}</td></tr>`).join('')}</tbody></table>`
+        : `<p>${pg ? 'Nothing enter or comot for this settle-up.' : 'No transactions in this settle-up.'}</p>`}
+    </div>
     ${S.settleFx && S.settleFx.length ? `<div class="weekfx"><span class="label">${t('alsoWeek')}</span>${chipsHtml(S.settleFx)}</div>` : ''}
-    <div class="note">${L.abroad
-      ? `Northland prices crept up about 0.1%. The dollar is now ₦${Math.round(S.fx).toLocaleString('en-NG')}, so every $100 you send home is worth ${naira(100 * S.fx)}.`
-      : `Prices rose ${L.inf.toFixed(2)}% this week. The dollar went ${L.fxUp ? 'up' : 'down'} to ₦${Math.round(S.fx).toLocaleString('en-NG')}. ${S.build ? 'Your shop prices rise with inflation, but so do your costs.' : S.job ? 'Your salary does not rise with inflation.' : 'Everything costs a little more each week.'}`}</div>
-    <button class="btn" data-act="nextweek">${t('cont')}</button></section>`;
+    <div class="settle-market"><strong>${pg ? 'Wetin change for market' : 'Market update'}</strong>
+      <dl class="settle-rates">
+        <div><dt>${L.abroad ? (pg ? 'Northland prices' : 'Northland inflation') : (pg ? 'Price increase' : 'Weekly inflation')}</dt><dd>${L.inf > 0 ? '+' : ''}${L.inf.toFixed(2)}%</dd></div>
+        <div><dt>${pg ? 'Naira for $1' : 'Naira per US dollar'}</dt><dd>${naira(S.fx)} <span aria-label="${L.fxUp ? 'up' : 'down'}">${L.fxUp ? '↑' : '↓'}</span></dd></div>
+      </dl>${marketNote ? `<p>${marketNote}</p>` : ''}
+    </div>
+    <button class="btn" data-act="nextweek">${S.week < lastWeek() ? `${pg ? 'Enter Week' : 'Start Week'} ${S.week + 1}` : (pg ? 'See how e end' : 'See your ending')} <span aria-hidden="true">→</span></button></section>`;
 }
 
 // ---------- Share my life: a picture of the life card, ready for WhatsApp, Instagram and X ----------
@@ -3072,6 +3251,15 @@ function introView() {
   </section>`;
 }
 let lookTab = 'hair';
+function fabricPicker(av, action) {
+  const casual = ['tee', 'Cotton', '#777550', 'Everyday T-shirt'];
+  const selected = av.outfit;
+  return `<div class="fabric-picker" role="group" aria-label="${LANG === 'pg' ? 'Cloth material' : 'Clothing fabric'}">
+    <span class="label">${LANG === 'pg' ? 'Cloth material' : 'Clothing fabric'}</span>
+    <div class="fabric-options">${[...fabricsFor(av.body), casual].map(([key, name, swatch, cut]) =>
+      `<button type="button" class="lookbtn wardrobe-control" data-act="${action}" data-k="outfit" data-v="${key}" aria-pressed="${selected === key}"><i aria-hidden="true" style="background:${swatch}"></i><span><strong>${name}</strong><small>${cut}</small></span></button>`).join('')}</div>
+  </div>`;
+}
 function lookPicker() {
   const v = setup.av, chip = (k, val, label) => `<button class="lookbtn" data-act="av" data-k="${k}" data-v="${val}" aria-pressed="${String(v[k]) === String(val)}">${label}</button>`;
   const dots = (k, cols, name) => cols.map((c, i) => `<button class="swatch" data-act="av" data-k="${k}" data-v="${i}" aria-label="${name} ${i + 1}" aria-pressed="${v[k] === i}" style="background:${Array.isArray(c) ? `linear-gradient(135deg, ${c[0]} 55%, ${c[1]} 55%)` : c}"></button>`).join('');
@@ -3080,14 +3268,14 @@ function lookPicker() {
     hair: `<div class="looks" role="group" aria-label="Hairstyle">${Object.entries(AV_OPTS.hair).map(([k, l]) => chip('hair', k, l)).join('')}</div>
       <div class="looks" role="group" aria-label="Hair colour"><small class="note">Colour</small>${dots('hc', AV_HAIRCOL, 'Hair colour')}</div>`,
     head: `<div class="looks" role="group" aria-label="Headwear">${Object.entries(AV_OPTS.head).map(([k, l]) => chip('head', k, l)).join('')}</div>`,
-    outfit: `<div class="looks" role="group" aria-label="Outfit">${Object.entries(AV_OPTS.outfit).map(([k, l]) => chip('outfit', k, l)).join('')}</div>
-      <div class="looks" role="group" aria-label="Outfit colour"><small class="note">Colour</small>${dots('oc', AV_OUTCOL, 'Outfit colour')}</div>`,
+    outfit: `${fabricPicker(v, 'av')}<div class="looks" role="group" aria-label="Classic outfit styles"><small class="note">Classic</small>${['shirt', 'kaftan'].map(k => chip('outfit', k, AV_OPTS.outfit[k])).join('')}</div>
+      <div class="looks outfit-colours" role="group" aria-label="Outfit colour"><small class="note">Colour</small>${dots('oc', AV_OUTCOL, 'Outfit colour')}</div>`,
     extras: `<div class="looks" role="group" aria-label="Extras">${Object.entries(AV_OPTS.extras).map(([k, l]) => `<button class="lookbtn" data-act="avt" data-k="${k}" aria-pressed="${!!v[k]}">${v[k] ? '✓ ' : ''}${l}</button>`).join('')}</div>`
   };
   return `<div class="avbuild">
     <div class="avprev">${avatar({ ...v, mood: 'happy', label: `${setup.name || 'You'}, your avatar` }, 'xl')}<button class="lookbtn" data-act="av-rand">🎲 Surprise me</button></div>
     <div class="avopts">
-      <div class="looks" role="group" aria-label="Body">${Object.entries(AV_OPTS.body).map(([k, l]) => chip('body', k, l)).join('')}</div>
+      <div class="looks" role="group" aria-label="Gender">${Object.entries(AV_OPTS.body).map(([k, l]) => `<button type="button" class="lookbtn wardrobe-control" data-act="av" data-k="body" data-v="${k}" aria-pressed="${v.body === k}">${l}</button>`).join('')}</div>
       <div class="looks" role="group" aria-label="Skin tone"><small class="note">Skin</small>${dots('skin', AV_SKINS, 'Skin tone')}</div>
       <div class="lang avtabs" role="group" aria-label="Look options">${Object.entries(tabs).map(([k, l]) => `<button data-act="avtab" data-v="${k}" aria-pressed="${lookTab === k}">${l}</button>`).join('')}</div>
       ${panel[lookTab]}
@@ -3109,7 +3297,14 @@ function setupView() {
 }
 function logView() {
   if (!S.log.length) return '';
-  return `<section class="panel"><span class="label">${t('log')}</span><div class="log">${S.log.slice(0, 14).map(l => `<div>W${l.w} · ${l.m}</div>`).join('')}</div></section>`;
+  const pg = LANG === 'pg';
+  const entries = list => `<ol>${list.map(l => `<li><span class="journal-week" aria-label="${t('week')} ${l.w}">W${l.w}</span><div>${l.m}</div></li>`).join('')}</ol>`;
+  const recent = S.log.slice(0, 4), older = S.log.slice(4);
+  return `<section class="panel life-journal" aria-labelledby="journal-title">
+    <div><span class="label">${pg ? 'Your gist' : 'Life journal'}</span><h2 id="journal-title">${t('log')}</h2></div>
+    ${entries(recent)}
+    ${older.length ? `<details><summary>${pg ? 'See earlier gist' : 'Earlier entries'} (${older.length})</summary>${entries(older)}</details>` : ''}
+  </section>`;
 }
 function render() {
   const yr = S && S.week > 52 ? 'Year 2' : 'Year 1';
@@ -3332,6 +3527,19 @@ document.addEventListener('click', e => {
   if (a === 'lang') { LANG = b.dataset.v; try { localStorage.setItem('jos-lang', LANG); } catch (er) {} render(); return; }
   if (a === 'region') { setup.name = document.getElementById('nm').value || setup.name; setup.region = b.dataset.v; render(); return; }
   if (a === 'trait') { setup.name = document.getElementById('nm').value || setup.name; setup.trait = b.dataset.v; render(); return; }
+  if (S && S.phase !== 'end' && (a === 'wardrobe' || a === 'wear')) {
+    const val = b.dataset.v;
+    if (a === 'wardrobe') wardrobeOpen = !wardrobeOpen;
+    else {
+      const av = avOf(S);
+      if (val !== 'tee' && !fabricsFor(av.body).some(([key]) => key === val)) return;
+      S.av = { ...av, outfit: val };
+      save();
+    }
+    render();
+    app.querySelector(a === 'wardrobe' ? '[data-act="wardrobe"]' : '[data-act="wear"][aria-pressed="true"]')?.focus({ preventScroll: true });
+    return;
+  }
   if (a === 'av' || a === 'avt' || a === 'av-rand' || a === 'avtab') {
     setup.name = document.getElementById('nm').value || setup.name;
     const k = b.dataset.k, val = b.dataset.v;
@@ -3340,10 +3548,14 @@ document.addEventListener('click', e => {
     else if (a === 'avt') setup.av[k] = !setup.av[k];
     else {
       setup.av[k] = ['skin', 'hc', 'oc'].includes(k) ? Number(val) : val;
+      if (k === 'body' && !tailoredFabric(setup.av) && !Object.hasOwn(AV_OPTS.outfit, setup.av.outfit)) setup.av.outfit = 'ankara';
       if (k === 'body' && val === 'f') setup.av.beard = false; // switching to Woman removes the beard
       if (k === 'body' && val === 'm') setup.av.earrings = false; // and to Man takes the earrings off (both can be turned back on in Extras)
     }
-    const y = window.scrollY; render(); window.scrollTo({ top: y }); return;
+    const y = window.scrollY; render(); window.scrollTo({ top: y });
+    if (a === 'avtab') app.querySelector('[data-act="avtab"][aria-pressed="true"]')?.focus({ preventScroll: true });
+    else if (a === 'av') app.querySelector(`[data-k="${k}"][aria-pressed="true"]`)?.focus({ preventScroll: true });
+    return;
   }
   if (a === 'start') { const n = (document.getElementById('nm').value || 'Ada').trim().slice(0, 20); S = newState(n, setup.region, setup.trait, AV_SKINS[setup.av.skin], 'custom'); S.av = { ...setup.av }; dealHand(); log(`<b>Start:</b> ${esc(n)} begins life in ${REG().name} with ${naira(S.money)}.`); save(); }
   if (a === 'card') { const k = b.dataset.k; if (S.picked.includes(k)) { S.picked = S.picked.filter(x => x !== k); Sound.play('untap'); } else {
@@ -3370,16 +3582,20 @@ document.addEventListener('click', e => {
   if (a === 'newgame') { confirmReset = true; render(); window.scrollTo({ top: 0 }); return; }
   if (a === 'reset-no') { confirmReset = false; }
   if (a === 'restart') showShare = false;
-  if (a === 'restart') { confirmReset = false; S = null; try { localStorage.removeItem('jos-save'); } catch (er) {} }
+  if (a === 'restart') { confirmReset = false; wardrobeOpen = false; S = null; try { localStorage.removeItem('jos-save'); } catch (er) {} }
   if (S && before !== S.phase) {
     if (S.phase === 'settle' && S.ledger) Sound.play(S.ledger.lines.reduce((x, [, v]) => x + v, 0) >= 0 ? 'coins' : 'thud');
     if (S.phase === 'end') Sound.play(S.newUnlock ? 'unlock' : 'fanfare');
   }
   render();
+  if (a === 'card') app.querySelector(`[data-act="card"][data-k="${b.dataset.k}"]`)?.focus({ preventScroll: true });
+  if (a === 'choose') document.getElementById('life-outcome')?.focus();
+  if (a === 'next') document.getElementById('life-event-title')?.focus({ preventScroll: true });
   // mid-week steps: jump to the play area (cards, event or money summary), not the top of the page, so phone players don't scroll past the stats every time
   const tabs = document.querySelector('.phase-tabs');
-  if (['end', 'next', 'nextweek'].includes(a) && tabs) tabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  else if (['end', 'next', 'nextweek', 'start', 'restart'].includes(a)) window.scrollTo({ top: 0, behavior: 'smooth' });
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  if (['end', 'next', 'nextweek'].includes(a) && tabs) tabs.scrollIntoView({ behavior, block: 'start' });
+  else if (['end', 'next', 'nextweek', 'start', 'restart'].includes(a)) window.scrollTo({ top: 0, behavior });
 });
 
 window.claude?.hot?.snapshot?.(() => ({ S, setup }));
