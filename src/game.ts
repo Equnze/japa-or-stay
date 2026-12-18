@@ -17,8 +17,22 @@ export type Source = typeof sources[number]
 export type Entry = { week: number; label: Source; amount: number }
 export type Scores = number[]
 export const genders = ['Male', 'Female'] as const
-export type Player = { name: string; city: number; path: number; skin: number; hair: number; outfit: number; trait?: string; gender?: typeof genders[number] }
-export const avatarName = (player: Player) => `avatar-${player.gender === 'Female' ? 'female-' : ''}${player.hair}`
+export const fabrics = {
+  Male: [
+    { id: 'ankara', name: 'Ankara', detail: 'Fitted wax-print shirt', pg: 'Fitted wax-print shirt', sprite: 'look-0', swatch: 'repeating-linear-gradient(45deg,#194e38 0 5px,#e4a747 5px 7px,#194e38 7px 11px)' },
+    { id: 'linen', name: 'Linen', detail: 'Breezy band-collar shirt', pg: 'Light shirt with short collar', sprite: 'look-1', swatch: 'repeating-linear-gradient(90deg,#eadbc0 0 3px,#c5b18f 3px 4px)' },
+    { id: 'adire', name: 'Adire', detail: 'Tailored indigo tunic', pg: 'Fitted indigo tunic', sprite: 'look-2', swatch: 'repeating-linear-gradient(135deg,#24477d 0 5px,#8ca9d4 5px 6px,#142d5a 6px 9px)' },
+  ],
+  Female: [
+    { id: 'ankara', name: 'Ankara', detail: 'Sweetheart midi with a side slit', pg: 'Fitted sweetheart dress with side slit', sprite: 'look-3', swatch: 'repeating-linear-gradient(45deg,#a64625 0 5px,#f4a743 5px 7px,#255843 7px 11px)' },
+    { id: 'satin', name: 'Satin', detail: 'Draped burgundy slip dress', pg: 'Burgundy dress wey drape', sprite: 'look-4', swatch: 'linear-gradient(135deg,#4e1428,#be5266 41%,#741e37 58%,#a03150)' },
+    { id: 'aso-oke', name: 'Aso Oke', detail: 'Fitted one-shoulder dress', pg: 'Fitted dress with one shoulder', sprite: 'look-5', swatch: 'repeating-linear-gradient(135deg,#195d41 0 5px,#c7a650 5px 7px,#164331 7px 10px)' },
+  ],
+} as const
+type Fabric = (typeof fabrics)[keyof typeof fabrics][number]['id']
+export type Player = { name: string; city: number; path: number; skin: number; hair: number; outfit: number; trait?: string; gender?: typeof genders[number]; fabric?: Fabric }
+export const tailoredLook = (player: Player) => fabrics[player.gender ?? 'Male'].find(fabric => fabric.id === player.fabric)
+export const avatarName = (player: Player) => tailoredLook(player)?.sprite ?? `avatar-${player.gender === 'Female' ? 'female-' : ''}${player.hair}`
 export type Memory = { week: number; title: string; text: string }
 export type Result = { player: Player; ending: 'Stay' | 'Japa'; week: number; cash: number }
 export type Game = {

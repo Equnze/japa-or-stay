@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { avatarName, defaultPlayer, endGame, eventFor, finishWeek, hairs, newGame, transaction, useAction, visa } from '../src/game.ts'
+import { avatarName, defaultPlayer, endGame, eventFor, fabrics, finishWeek, hairs, newGame, transaction, useAction, visa } from '../src/game.ts'
 import { existsSync } from 'node:fs'
 
 test('the opening preview and a new run have distinct starting states', () => {
@@ -30,6 +30,21 @@ test('actions spend time and affect the shared ledger; Enugu gets a hustle bonus
   assert.equal(next.blocks, 5)
   assert.deepEqual(next.ledger.at(-1), { week: 1, label: 'Hustle', amount: 42000 })
   assert.equal(useAction({ ...next, blocks: 0 }, 0).cash, next.cash)
+})
+
+test('tailored fabrics persist with the player and have distinct artwork', () => {
+  const sprites = new Set()
+  for (const [gender, choices] of Object.entries(fabrics)) {
+    for (const fabric of choices) {
+      const { player } = JSON.parse(JSON.stringify(newGame({ ...defaultPlayer, gender, fabric: fabric.id })))
+      const sprite = avatarName(player)
+      assert.equal(sprite, fabric.sprite)
+      assert.ok(existsSync(new URL(`../public/japa/${sprite}.webp`, import.meta.url)))
+      sprites.add(sprite)
+    }
+  }
+  assert.equal(sprites.size, 6)
+  assert.equal(avatarName({ ...defaultPlayer, gender: 'Female', fabric: 'linen' }), 'avatar-female-0')
 })
 
 test('homepage traits change actions and events in the new run', () => {
