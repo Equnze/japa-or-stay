@@ -94,6 +94,22 @@ button.ar-item:hover { background: var(--a-panel2); }
 .ar-seg button[aria-pressed=true] { background: var(--a-gold); color: #1B1405; border-color: var(--a-gold); }
 .ar-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .ar-check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--a-gold); }
+.ar-challenge-heading { border-radius: 14px; border: 1px solid var(--a-line); padding: 16px; background: linear-gradient(105deg, #07130ef7, #07130ed9), url('./japa/lagos.webp') center 46% / cover, var(--a-bg); }
+.ar-challenge-heading > span { color: var(--a-gold2); font-size: 14px; }
+.ar-challenge-heading h2 { font-size: clamp(26px, 5vw, 38px); margin-block: 3px; }
+.ar-challenge-heading p { margin: 0; color: var(--a-muted); }
+.ar-config-group { display: grid; gap: 12px; min-inline-size: 0; margin: 0; padding: 12px; border-radius: 14px; border: 1px solid var(--a-line); background: #07130e40; }
+.ar-config-group legend { padding-inline: 6px; font: 700 17px var(--font-display, system-ui); }
+.ar-challenge-form .ar-field { min-width: 0; }
+.ar-challenge-form .ar-field > span, .ar-challenge-form small, .ar-challenge-form .ar-seg button { font-size: 14px; }
+.ar-challenge-form .ar-seg button { min-height: 44px; min-width: 44px; }
+.ar-challenge-form .ar-check { min-height: 44px; }
+.ar-challenge-form summary { width: fit-content; min-height: 44px; padding-block: 10px; }
+.ar-format-note { border-inline-start: 3px solid var(--a-gold); border-radius: 8px; padding: 10px 12px; background: #f3b53a14; }
+.ar-format-note strong { color: var(--a-gold2); }
+.ar-format-note p { margin: 4px 0 0; font-size: 14px; }
+.ar-format-summary { font-weight: 700; }
+@media (max-width: 480px) { .ar-challenge-form .cols { grid-template-columns: minmax(0, 1fr); } }
 .ar-code { font: 700 26px var(--font-num, monospace); letter-spacing: .16em; color: var(--a-gold2); }
 .ar-err { color: var(--a-bad); font-weight: 600; }
 .ar-note { background: rgba(132, 149, 255, .12); border: 1px solid rgba(132, 149, 255, .35); border-radius: 12px; padding: 10px 12px; font-size: 13px; }

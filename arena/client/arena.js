@@ -258,6 +258,11 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
     const weeks = Number(w.value), btns = [...f.querySelectorAll('.ar-seg[data-name="turnsPerWeek"] button')];
     btns.forEach(x => { x.disabled = !R.turnsFit(weeks, Number(x.dataset.v)); x.title = x.disabled ? `A ${weeks}-week challenge fits at most ${Math.floor(R.MAX_TURNS / weeks)} turns a week` : ''; x.setAttribute('aria-label', x.disabled ? `${x.dataset.v} turns: not available for ${weeks} weeks` : `${x.dataset.v} turns`); });
     if (!R.turnsFit(weeks, Number(t.value))) { const best = btns.filter(x => !x.disabled).pop(); if (best) { btns.forEach(x => x.setAttribute('aria-pressed', x === best)); t.value = best.dataset.v; } }
+    const summary = f.querySelector('[data-format-summary]');
+    if (summary) {
+      const days = Number(f.elements.roundHours.value) / 24;
+      summary.textContent = `${weeks} challenge weeks · ${t.value} turns per player each week · ${days} real ${days === 1 ? 'day' : 'days'} per week`;
+    }
   }
   openBtn.addEventListener('click', () => { location.hash = '#arena'; });
   addEventListener('hashchange', route);
@@ -327,22 +332,31 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
   /* ---------- 2. Create challenge, 23. Settings (same form) ---------- */
   function configForm(cfg, mode) {
     const c = { ...R.DEFAULTS, ...(cfg || {}) };
-    const seg = (name, opts, val) => `<div class="ar-seg" data-name="${name}" role="group">${opts.map(([v, l]) => `<button type="button" data-a="seg" data-v="${v}" aria-pressed="${String(v) === String(val)}">${l}</button>`).join('')}<input type="hidden" name="${name}" value="${h(val)}"></div>`;
-    return `<form class="ar-panel ar-form" data-form="${mode}">
-      <h2>${mode === 'create' ? 'Create a challenge' : 'Challenge settings'}</h2>
+    const labels = { weeks: 'Challenge length', turnsPerWeek: 'Turns per player each week', roundHours: 'Real time per challenge week', startMoney: 'Starting money', difficulty: 'Difficulty', statsVisibility: 'Who can see life stats', visibility: 'Room visibility', invitePermission: 'Who can invite friends' };
+    const seg = (name, opts, val) => `<div class="ar-seg" data-name="${name}" role="group" aria-label="${labels[name]}">${opts.map(([v, l]) => `<button type="button" data-a="seg" data-v="${v}" aria-pressed="${String(v) === String(val)}">${l}</button>`).join('')}<input type="hidden" name="${name}" value="${h(val)}"></div>`;
+    return `<form class="ar-panel ar-form ar-challenge-form" data-form="${mode}" aria-labelledby="ar-challenge-title">
+      <header class="ar-challenge-heading"><span>Host a Naija life challenge</span><h2 id="ar-challenge-title">${mode === 'create' ? 'Create a challenge' : 'Challenge settings'}</h2><p>Set the rules, then share the room code with your people.</p></header>
+      <fieldset class="ar-config-group"><legend>Room details</legend>
       <label class="ar-field"><span>Challenge name</span><input type="text" name="name" maxlength="40" required value="${h(c.name)}" placeholder="e.g. Friday Hustle League"></label>
       <label class="ar-field"><span>Description <small>(optional)</small></span><textarea name="description" maxlength="200" placeholder="House rules, bragging rights…">${h(c.description)}</textarea></label>
+      </fieldset>
+      <fieldset class="ar-config-group"><legend>Challenge format</legend>
+      <div class="ar-format-note"><strong>${BLOCKS} time blocks per turn</strong><p>One turn plays one week of your character’s life: plan actions, face events, then settle up. Everyone gets the same number of turns.</p><p class="ar-format-summary" data-format-summary aria-live="polite"></p></div>
       <div class="cols">
         <label class="ar-field"><span>Players</span><select name="maxPlayers">${[2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${n === c.maxPlayers ? 'selected' : ''}>${n}</option>`).join('')}<option value="0" ${c.maxPlayers === 0 ? 'selected' : ''}>Unlimited</option></select><small>Unlimited: anyone with the invite can join until you start.</small></label>
         <div class="ar-field"><span>Length</span>${seg('weeks', R.OPTIONS.weeks.map(w => [w, w === 52 ? '52 weeks (a full year)' : `${w} weeks`]), c.weeks)}</div>
-        <div class="ar-field" data-turns><span>Turns per game week</span>${seg('turnsPerWeek', R.OPTIONS.turnsPerWeek.map(w => [w, w]), c.turnsPerWeek)}<small>Each turn is one in-game week: plan cards, face events, settle up. Everyone gets the same number. A life lasts ${R.MAX_TURNS} in-game weeks, so long challenges allow fewer turns a week.</small></div>
-        <div class="ar-field"><span>Each game week lasts</span>${seg('roundHours', [[24, '1 day'], [48, '2 days'], [72, '3 days'], [168, '7 days']], c.roundHours)}<small>Real time. The server clock decides.</small></div>
+        <div class="ar-field" data-turns><span>Turns per player each week</span>${seg('turnsPerWeek', R.OPTIONS.turnsPerWeek.map(w => [w, w]), c.turnsPerWeek)}<small>Longer challenges allow fewer turns each week so a life stays within ${R.MAX_TURNS} turns.</small></div>
+        <div class="ar-field"><span>Real time per challenge week</span>${seg('roundHours', [[24, '1 day'], [48, '2 days'], [72, '3 days'], [168, '7 days']], c.roundHours)}<small>The server clock sets the weekly deadline.</small></div>
       </div>
+      </fieldset>
+      <fieldset class="ar-config-group"><legend>Starting conditions</legend>
       <div class="cols">
         <div class="ar-field"><span>Starting money</span>${seg('startMoney', R.OPTIONS.startMoney.map(v => [v, N(v)]), c.startMoney)}</div>
         <div class="ar-field"><span>Difficulty</span>${seg('difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], c.difficulty)}<small>Same start for everyone: Easy gives more money and energy, Hard less.</small></div>
         <div class="ar-field"><span>Who can see life stats</span>${seg('statsVisibility', [['full', 'Everyone'], ['summary', 'Money only']], c.statsVisibility)}</div>
       </div>
+      </fieldset>
+      <fieldset class="ar-config-group"><legend>Invites and scheduling</legend>
       <div class="cols">
         <div class="ar-field"><span>Room</span>${seg('visibility', [['private', 'Private (code only)'], ['public', 'Public (listed)']], c.visibility)}</div>
         <div class="ar-field"><span>Who can invite friends</span>${seg('invitePermission', [['host', 'Host only'], ['members', 'All members']], c.invitePermission)}</div>
@@ -351,6 +365,7 @@ const behind = () => document.querySelectorAll('body > .wrap, body > footer.foot
       <label class="ar-check"><input type="checkbox" name="approval" ${c.approval ? 'checked' : ''}><span><b>Approve join requests</b><br><small class="ar-muted">People with the code wait in the lobby until you let them in.</small></span></label>
       <label class="ar-check"><input type="checkbox" name="earlyFinish" ${c.earlyFinish ? 'checked' : ''}><span><b>End the week early when everyone has played</b><br><small class="ar-muted">Otherwise results come at the deadline.</small></span></label>
       <label class="ar-field"><span>Start date <small>(optional)</small></span><input type="datetime-local" name="startAt" value="${c.startAt ? new Date(c.startAt).toISOString().slice(0, 16) : ''}"><small>Leave empty to start by hand when everyone is ready.</small></label>
+      </fieldset>
       <details><summary class="ar-link">Rename the awards</summary><div class="cols" style="margin-top:10px">${R.AWARDS.map(a => `<label class="ar-field"><span>${h(a.name)}</span><input type="text" name="aw_${a.key}" maxlength="28" value="${h((c.awardNames || {})[a.key] || '')}" placeholder="${h(a.name)}"></label>`).join('')}</div><small class="ar-muted">Names only: the scoring stays the same.</small></details>
       <p class="ar-err" role="alert"></p>
       <div class="ar-row2 ar-end"><a class="ar-btn ghost" href="${mode === 'create' ? '#arena' : location.hash.replace('/settings', '')}">Cancel</a><button class="ar-btn" type="submit">${mode === 'create' ? 'Create challenge' : 'Save settings'}</button></div>
