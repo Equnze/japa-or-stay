@@ -457,6 +457,75 @@ a.btn { color: #1B1405; }
 @keyframes hero-birds { from { transform: translate(110vw, 40px); } to { transform: translate(-90px, 90px); } }
 @media (max-width: 560px) { .home-hero h2 { font-size: 38px; } .hero-body { max-width: 100%; } .home-hero::after { background: linear-gradient(0deg, #07150df7 0%, #07150dcc 45%, #07150d33 100%); } }
 @media (prefers-reduced-motion: reduce) { .hero-fx { display: none; } .hero-layer, .hero-layer img.hero-photo, .city-opts .city-art img { transition: none; animation: none; transform: none; } }
+
+/* ---------- game screens in 2.5D: depth, tilt, day-to-night sky, motion on each new step (looks only) ---------- */
+.weekly-hero { min-height: 210px; --px: 0px; --py: 0px; --sy: 0px; }
+.weekly-art img.hero-photo, .life-art img.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 50%; transform: translate(var(--px), calc(var(--py) + var(--sy))) scale(1.1); transition: transform .3s ease-out; }
+.weekly-night { position: absolute; inset: 0; background: #081433; mix-blend-mode: multiply; opacity: var(--n1, 0); animation: night-shift 1.1s ease both; pointer-events: none; }
+.weekly-lights { position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--n1, 0) * 2); transition: opacity .8s; }
+.weekly-lights i { position: absolute; left: var(--x); top: var(--y); width: 4px; height: 4px; border-radius: 50%; background: #ffd777; box-shadow: 0 0 8px 2px #ffd77799; animation: twinkle 2.6s var(--delay) ease-in-out infinite alternate; }
+.weekly-hero .hero-fx { z-index: 0; }
+.time-chip { position: absolute; top: 10px; right: 10px; z-index: 1; display: inline-flex; gap: 6px; align-items: center; padding: 4px 9px; border-radius: 999px; background: #0b1913d9; border: 1px solid #fff4de40; color: #fff4de; font: 600 12.5px var(--font-body); }
+.weekly-hero .me .face { width: 68px; height: 68px; filter: drop-shadow(0 10px 12px #000a); animation: bob 4.5s ease-in-out infinite; }
+.weekly-hero h2 { text-shadow: 0 2px 14px #000c; }
+.panel { box-shadow: 0 1px 0 #ffffff0d inset, 0 22px 40px -26px #000; }
+.btn { box-shadow: 0 4px 0 #9b6a08, 0 10px 22px -10px rgba(243, 181, 58, .8); transition: transform .12s, box-shadow .12s, filter .12s; }
+.btn.ghost { box-shadow: 0 3px 0 #0006; }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #9b6a08, 0 4px 10px -6px rgba(243, 181, 58, .8); }
+.btn.ghost:active:not(:disabled) { box-shadow: 0 1px 0 #0006; }
+.cards, .choices, .city-opts, .opts { perspective: 900px; }
+.card, .choice, .opts .opt { --rx: 0deg; --ry: 0deg; --lift: 0px; transform: translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform .18s ease-out, box-shadow .2s, border-color .2s, background .2s; will-change: transform; }
+.card:hover:not(:disabled), .choice:hover, .opts .opt:hover { --lift: -3px; box-shadow: 0 16px 26px -16px #000d; }
+.card[aria-pressed="true"] { --lift: -4px; box-shadow: 0 0 0 1px var(--gold), 0 18px 30px -14px color-mix(in srgb, var(--gold) 55%, transparent); }
+.card .ci, .card .head svg { transition: transform .25s; }
+.card[aria-pressed="true"] .head svg { transform: translateZ(18px) scale(1.15); }
+.card:active:not(:disabled), .choice:active { --lift: 1px; }
+.life-story { position: relative; overflow: hidden; isolation: isolate; }
+.life-story::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--story-bg) center 50% / cover; opacity: .22; filter: saturate(1.1); }
+.life-story .who .face { filter: drop-shadow(0 10px 14px #000b); }
+.settle-receipt { position: relative; background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 7%, var(--surface-2)), var(--surface-2)); }
+.settle-receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 8px; background: radial-gradient(circle at 6px -2px, transparent 6px, var(--surface-2) 6.5px) 0 0 / 12px 8px repeat-x; }
+.stat { position: relative; }
+.stat .delta, .money .delta { position: absolute; right: 6px; top: -6px; font: 700 12px var(--font-num); padding: 1px 6px; border-radius: 999px; pointer-events: none; animation: float-up 2.4s ease-out both; }
+.money > div { position: relative; }
+.delta.pos { color: #0b2a1a; background: var(--good); }
+.delta.neg { color: #2a0b07; background: var(--bad); }
+.bar i.grow { animation: bar-from .9s cubic-bezier(.2, .8, .2, 1) both; }
+.life-art { position: relative; height: 150px; border-radius: 12px; overflow: hidden; --px: 0px; --py: 0px; --sy: 0px; }
+.life-art .scene { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.lifecard { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .2s ease-out; }
+/* motion that plays once when a new step opens (not on every tap) */
+#app.fresh > .panel, #app.fresh > section { animation: rise-in .55s cubic-bezier(.2, .8, .2, 1) both; }
+#app.fresh > :nth-child(2) { animation-delay: .07s; } #app.fresh > :nth-child(3) { animation-delay: .14s; }
+#app.fresh .life-story { animation: card-flip .7s cubic-bezier(.2, .8, .2, 1) .1s both; transform-origin: left center; }
+#app.fresh .life-story .who .face { animation: pop-in .6s cubic-bezier(.3, 1.5, .5, 1) .35s both; }
+#app.fresh .choices .choice { animation: slide-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+#app.fresh .choices .choice:nth-child(1) { animation-delay: .35s; } #app.fresh .choices .choice:nth-child(2) { animation-delay: .43s; } #app.fresh .choices .choice:nth-child(3) { animation-delay: .51s; } #app.fresh .choices .choice:nth-child(4) { animation-delay: .59s; }
+#app.fresh .result { animation: pop-in .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+#app.fresh .fxc { animation: pop-in .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+#app.fresh .fxc:nth-child(2) { animation-delay: .06s; } #app.fresh .fxc:nth-child(3) { animation-delay: .12s; } #app.fresh .fxc:nth-child(4) { animation-delay: .18s; } #app.fresh .fxc:nth-child(n+5) { animation-delay: .24s; }
+#app.fresh .settle-receipt { animation: print-out .9s cubic-bezier(.2, .8, .2, 1) .1s both; }
+#app.fresh .settle-net dd { animation: pop-in .6s cubic-bezier(.3, 1.5, .5, 1) .7s both; }
+#app.fresh .cards .card { animation: deal-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+#app.fresh .cards .card:nth-child(2n) { animation-delay: .05s; } #app.fresh .cards .card:nth-child(n+3) { animation-delay: .1s; } #app.fresh .cards .card:nth-child(n+5) { animation-delay: .15s; } #app.fresh .cards .card:nth-child(n+7) { animation-delay: .2s; }
+#app.fresh .lifecard { animation: card-flip .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes night-shift { from { opacity: var(--n0, 0); } to { opacity: var(--n1, 0); } }
+@keyframes twinkle { from { opacity: .25; } to { opacity: 1; } }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+@keyframes float-up { 0% { transform: translateY(6px); opacity: 0; } 15%, 70% { opacity: 1; } 100% { transform: translateY(-16px); opacity: 0; } }
+@keyframes bar-from { from { width: var(--from); } }
+@keyframes rise-in { from { opacity: 0; transform: perspective(900px) translateY(18px) rotateX(7deg); } }
+@keyframes card-flip { from { opacity: 0; transform: perspective(900px) rotateY(-24deg) translateX(-12px); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(.55); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(22px); } }
+@keyframes deal-in { from { opacity: 0; transform: translateY(16px) rotateX(18deg) scale(.96); } }
+@keyframes print-out { from { clip-path: inset(0 0 100% 0); transform: translateY(-8px); } to { clip-path: inset(0 0 -10px 0); } }
+@media (prefers-reduced-motion: reduce) {
+  #app.fresh *, #app.fresh > * { animation: none !important; }
+  .weekly-night { animation: none; } .weekly-lights i, .weekly-hero .me .face, .stat .delta, .money .delta, .bar i.grow { animation: none; }
+  .card, .choice, .opts .opt, .lifecard { transform: none !important; transition: none; }
+  .weekly-art img.hero-photo, .life-art img.hero-photo { transform: none; }
+}
 </style>
 
 <div class="wrap">
@@ -2668,7 +2737,8 @@ let wardrobeOpen = false;
 const app = document.getElementById('app');
 
 function statBar(key, v) {
-  return `<div class="stat"><span>${t(key)}</span><span class="v" aria-hidden="true">${v}</span><span class="bar" role="meter" aria-label="${t(key)}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i class="${v < 25 ? 'low' : ''}" style="width:${v}%"></i></span></div>`;
+  const was = shownBefore(key), moved = was !== undefined && was !== v;
+  return `<div class="stat"><span>${t(key)}</span><span class="v" aria-hidden="true">${v}</span><span class="bar" role="meter" aria-label="${t(key)}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i class="${v < 25 ? 'low' : ''}${moved ? ' grow' : ''}" style="width:${v}%${moved ? `;--from:${was}%` : ''}"></i></span>${moved ? `<b class="delta ${v > was ? 'pos' : 'neg'}" aria-hidden="true">${v > was ? '+' : ''}${v - was}</b>` : ''}</div>`;
 }
 function weeklyChecklist(side, title, items) {
   const done = items.filter(([complete]) => complete).length;
@@ -2679,10 +2749,12 @@ function board() {
   const pofNaira = POF_USD * S.fx;
   const city = S.abroad ? 'north' : S.region;
   const week = Math.min(S.week, lastWeek());
+  const sky = skyNow();
   return `
   <section class="panel weekly-board" aria-label="${LANG === 'pg' ? 'Your week' : 'Weekly status'}">
-    <div class="weekly-hero">
-      <div class="weekly-art" aria-hidden="true">${scene(city)}<div class="weekly-skyline" style="background-image:url('./japa/${city}.webp')"></div></div>
+    <div class="weekly-hero hero-${city}">
+      <div class="weekly-art" aria-hidden="true">${scene(city)}<img class="hero-photo" src="./japa/${city}.webp" alt="" onerror="this.remove()">${heroFx(city)}<div class="weekly-night" style="--n0:${lastNight};--n1:${sky.night}"></div><div class="weekly-lights">${CITY_LIGHTS}</div></div>
+      <span class="time-chip">${sky.icon} ${sky.label}</span>
       <div class="weekly-hero-body">
         <div class="me">${playerFace()}<div><span class="label">${t('week')} ${week} of ${lastWeek()} · ${month()}${S.abroad ? ` · ${weeksAbroad()} weeks abroad` : ''}</span><h2>${esc(S.name)} in ${S.abroad ? 'Northland' : REG().name}</h2></div></div>
         <div class="row between">
@@ -2695,7 +2767,7 @@ function board() {
     <div class="money">
       ${S.abroad ? `<div><span class="label">${t('cashAb')}</span><span class="num big">${usd(S.usd)}</span></div>
       <div><span class="label">${t('homeAcct')}</span><span class="num big">${naira(S.money)}</span></div>`
-      : `<div><span class="label">${t('money')}</span><span class="num big">${naira(S.money)}</span></div>
+      : `<div><span class="label">${t('money')}</span><span class="num big">${naira(S.money)}</span>${moneyDelta()}</div>
       <div><span class="label">${t('savings')}</span><span class="num big">${usd(S.usd)}</span></div>`}
       <div><span class="label">${t('fx')}</span><span class="num big ${S.ledger && S.ledger.fxUp ? 'up' : 'down'}">${Math.round(S.fx).toLocaleString('en-NG')} ${S.ledger ? (S.ledger.fxUp ? '↑' : '↓') : ''}</span></div>
     </div>
@@ -2798,7 +2870,7 @@ function lifeView() {
     : `<fieldset><legend>${pg ? 'Wetin you go do?' : 'What will you do?'}</legend><div class="choices">${v.choices.map((c, i) => `<button class="choice" data-act="choose" data-i="${i}"><strong>${esc(c.l)}</strong>${c.h ? `<small>${esc(c.h)}</small>` : ''}<span class="choice-arrow" aria-hidden="true">→</span></button>`).join('')}</div></fieldset>`;
   return `<section class="panel event life-stage" aria-labelledby="life-event-title">${tabs('life')}
     ${S.weekFx && S.weekFx.length ? `<div class="weekfx"><span class="label">${t('yourWeek')}</span>${chipsHtml(S.weekFx)}</div>` : ''}
-    <div class="life-story">
+    <div class="life-story" style="--story-bg:url('./japa/${S.abroad ? 'north' : S.region}.webp')">
       <div class="life-event-meta"><span class="label">${pg ? 'Wetin land this week' : 'This week’s event'}</span>${remaining ? `<span>${remaining} ${pg ? 'more dey' : 'more after this'}</span>` : ''}</div>
       <div class="who">${eventArt(q.id, v.who, q.p)}<div><div class="label">${esc(v.who)}</div><h2 id="life-event-title" tabindex="-1">${esc(v.title)}</h2></div></div>
       <p class="quote" style="margin:0">${esc(v.text)}</p>
@@ -2961,8 +3033,9 @@ async function openShare() {
 }
 function endView() {
   const e = endingInfo();
+  const endCity = stillAbroad() ? 'north' : S.region;
   return `<section class="lifecard" style="border-color:var(--${e.side === 'japa' ? 'japa' : e.side === 'stay' ? 'stay' : 'ink'})">
-    ${scene(stillAbroad() ? 'north' : S.region)}
+    <div class="life-art hero-${endCity}" aria-hidden="true">${scene(endCity)}<img class="hero-photo" src="./japa/${endCity}.webp" alt="" onerror="this.remove()">${heroFx(endCity)}</div>
     <div class="me">${playerFace('lg')}<span class="label">${esc(S.name)} · ${stillAbroad() ? 'now in Northland' : S.abroad ? `back in ${REG().name}` : REG().name} · week ${Math.min(S.week, lastWeek())}</span></div>
     <div class="ending">${e.name}</div>
     <div class="pg">"${e.pg}"</div>
@@ -3390,21 +3463,19 @@ function startHeroRotate() {
 }
 // 2.5D parallax: the photo and the weather move at different speeds with the mouse, phone tilt and scrolling
 document.addEventListener('pointermove', e => {
-  const hero = e.target && e.target.closest && e.target.closest('.home-hero');
+  const hero = e.target && e.target.closest && e.target.closest('.home-hero, .weekly-hero, .life-art');
   if (!hero || e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const r = hero.getBoundingClientRect();
   hero.style.setProperty('--px', `${((e.clientX - r.left) / r.width - .5) * 22}px`);
   hero.style.setProperty('--py', `${((e.clientY - r.top) / r.height - .5) * 14}px`);
 });
 addEventListener('scroll', () => {
-  const hero = document.querySelector('.home-hero');
-  if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  hero.style.setProperty('--sy', `${Math.max(-14, Math.min(14, hero.getBoundingClientRect().top / 25))}px`);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.home-hero, .weekly-hero, .life-art').forEach(hero => hero.style.setProperty('--sy', `${Math.max(-14, Math.min(14, hero.getBoundingClientRect().top / 25))}px`));
 }, { passive: true });
 addEventListener('deviceorientation', e => {
-  const hero = document.querySelector('.home-hero');
-  if (!hero || e.gamma == null || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  hero.style.setProperty('--px', `${Math.max(-15, Math.min(15, e.gamma)) / 2}px`);
+  if (e.gamma == null || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.home-hero, .weekly-hero, .life-art').forEach(hero => hero.style.setProperty('--px', `${Math.max(-15, Math.min(15, e.gamma)) / 2}px`));
 });
 function setupView() {
   return `${heroView()}${introView()}${wahalaTeaser()}<section class="panel setup" id="setup-panel">
@@ -3431,6 +3502,38 @@ function logView() {
     ${older.length ? `<details><summary>${pg ? 'See earlier gist' : 'Earlier entries'} (${older.length})</summary>${entries(older)}</details>` : ''}
   </section>`;
 }
+// ---------- 2.5D game screens: remember what was on screen last, so bars and the sky move from there (looks only) ----------
+let lastShown = null, lastNight = 0, lastStep = '';
+const shownBefore = k => lastShown && lastShown.id === S.name + S.region && lastShown[k] !== undefined ? lastShown[k] : undefined;
+function moneyDelta() {
+  const was = shownBefore('money'), d = was === undefined ? 0 : Math.round(S.money - was);
+  return d ? `<b class="delta ${d > 0 ? 'pos' : 'neg'}" aria-hidden="true">${d > 0 ? '+' : '−'}${naira(Math.abs(d))}</b>` : '';
+}
+// the sky gets darker as you fill the week: morning while planning, evening when life happens, night at settle-up
+function skyNow() {
+  const pg = LANG === 'pg';
+  if (S.phase === 'plan') {
+    const f = Math.min(1, blocksUsed() / BLOCKS);
+    const [icon, en, p] = f < .34 ? ['🌅', 'Morning', 'Morning'] : f < .67 ? ['☀️', 'Afternoon', 'Afternoon'] : ['🌇', 'Evening', 'Evening'];
+    return { night: +(f * .42).toFixed(2), icon, label: pg ? p : en };
+  }
+  if (S.phase === 'life') return { night: .45, icon: '🌆', label: pg ? 'Evening' : 'Evening' };
+  if (S.phase === 'settle') return { night: .58, icon: '🌙', label: pg ? 'Night' : 'Night' };
+  return { night: 0, icon: '☀️', label: pg ? 'New day' : 'New day' };
+}
+const CITY_LIGHTS = [[62, 38], [71, 30], [78, 44], [84, 34], [90, 47], [67, 52], [95, 28], [74, 58]].map(([x, y], i) => `<i style="--x:${x}%;--y:${y}%;--delay:${(i * .37).toFixed(2)}s"></i>`).join('');
+// cards, choices and city cards tilt toward the mouse
+let tilted = null;
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = e.target && e.target.closest && e.target.closest('.card:not(:disabled), .choice, .opts .opt, .lifecard');
+  if (tilted && tilted !== el) { tilted.style.removeProperty('--rx'); tilted.style.removeProperty('--ry'); }
+  tilted = el;
+  if (!el) return;
+  const r = el.getBoundingClientRect(), k = el.classList.contains('lifecard') ? 4 : 9;
+  el.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width) - .5) * k}deg`);
+  el.style.setProperty('--rx', `${(.5 - ((e.clientY - r.top) / r.height)) * k}deg`);
+});
 function render() {
   const yr = S && S.week > 52 ? 'Year 2' : 'Year 1';
   document.getElementById('tagline').textContent = S && S.abroad ? `${yr} · The Abroad chapter` : S && S.build ? `${yr} · The Build chapter` : S && S.japaY2 ? 'Year 2 · Still chasing the visa' : 'Weekly-loop prototype · Year 1';
@@ -3455,7 +3558,7 @@ function render() {
   if (showHelp) { app.innerHTML = helpView(); return; }
   if (showShare && S) { app.innerHTML = shareView(); return; }
   if (showHall) { app.innerHTML = hallView(); return; }
-  if (!S) { app.innerHTML = setupView(); startWahalaClock(); startHeroRotate(); return; }
+  if (!S) { app.classList.remove('fresh'); lastStep = ''; lastShown = null; app.innerHTML = setupView(); startWahalaClock(); startHeroRotate(); return; }
   if (confirmReset) {
     app.innerHTML = `<section class="panel"><h2>Start a new game?</h2>
       <p style="margin:0">${esc(S.name)}'s current life (week ${S.week}) will be deleted. This cannot be undone.</p>
@@ -3465,6 +3568,11 @@ function render() {
   if (S.phase === 'life' && !S.queue.length) settle(); // safety net for an out-of-step save
   const phase = { plan: planView, life: lifeView, settle: settleView, end: endView }[S.phase]();
   app.innerHTML = (S.phase === 'plan' ? introView() : '') + (S.phase === 'end' ? phase + board() : board() + phase) + logView();
+  const step = `${S.name}|${S.week}|${S.phase}|${S.queue.length}|${S.result ? 1 : 0}`;
+  app.classList.toggle('fresh', step !== lastStep);
+  lastStep = step;
+  lastNight = skyNow().night;
+  lastShown = { id: S.name + S.region, money: S.money, energy: S.energy, mood: S.mood, health: S.health, family: S.family, community: S.community };
 }
 /* ---------- sound: everything is generated in code with the Web Audio API (no audio files) ---------- */
 const Sound = (() => {
