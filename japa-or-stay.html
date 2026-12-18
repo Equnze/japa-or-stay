@@ -578,6 +578,41 @@ a.btn { color: #1B1405; }
   .daily-scene .storm, .wclock .sec, .dstats div:first-child b { animation: none; }
   .wclock, .daily .grade { transform: none; } .dstats div:hover, .daily-teaser:hover { transform: none; }
 }
+
+/* ---------- 2.5D everywhere else: skyline bands on overlays, depth, tilt and entrances (looks only) ---------- */
+.panel { box-shadow: 0 1px 0 #ffffff10 inset, 0 26px 46px -30px #000; }
+.panel.banded { position: relative; isolation: isolate; overflow: hidden; padding-top: 118px; --px: 0px; --py: 0px; }
+.page-band { position: absolute; left: 0; right: 0; top: 0; height: 190px; z-index: -1; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+.page-band .scene { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+.page-band img.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; transform: translate(var(--px), var(--py)) scale(1.12); transition: transform .3s ease-out; }
+.page-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--surface) 4%, transparent 75%); }
+.banded > .row.between:first-of-type h2, .banded > h2:first-of-type { font-size: clamp(24px, 4vw, 32px); text-shadow: 0 2px 14px #000b; }
+.endings, .soc, .dstats { perspective: 800px; }
+.endings .end, .share .pic, .soc a { --rx: 0deg; --ry: 0deg; --lift: 0px; transform: translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .18s ease-out, box-shadow .2s; }
+.endings .end { box-shadow: inset 0 -3px 0 #0004, 0 12px 22px -16px #000; }
+.endings .end.got:hover, .soc a:hover { --lift: -3px; box-shadow: 0 18px 28px -16px #000d; }
+.endings .end.locked { filter: saturate(.4); }
+.share .pic { box-shadow: 0 30px 50px -24px #000; border-radius: 14px; }
+.share .pic img { border-radius: 14px; }
+.dstats div { --rx: 0deg; --ry: 0deg; transform: rotateX(var(--rx)) rotateY(var(--ry)); }
+details.eg { transition: transform .2s, box-shadow .2s; box-shadow: inset 0 -2px 0 #0003, 0 10px 18px -16px #000; }
+details.eg:hover { transform: translateY(-2px); }
+details.eg[open] { box-shadow: 0 0 0 1px var(--gold), 0 18px 30px -20px #000; }
+details.eg[open] .eg-body { animation: rise-in .35s cubic-bezier(.2, .8, .2, 1) both; }
+.ledger tr { transition: background .2s; } .ledger tr:hover { background: color-mix(in srgb, var(--gold) 8%, transparent); }
+#app.fresh .banded > :not(.page-band) { animation: rise-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+#app.fresh .banded > :nth-child(3) { animation-delay: .05s; } #app.fresh .banded > :nth-child(4) { animation-delay: .1s; } #app.fresh .banded > :nth-child(5) { animation-delay: .15s; } #app.fresh .banded > :nth-child(n+6) { animation-delay: .2s; }
+#app.fresh .banded .bar i { animation: bar-from 1s cubic-bezier(.2, .8, .2, 1) .3s both; --from: 0%; }
+#app.fresh .endings .end { animation: deal-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+#app.fresh .endings .end:nth-child(2n) { animation-delay: .06s; } #app.fresh .endings .end:nth-child(3n) { animation-delay: .12s; }
+#app.fresh .share .pic { animation: card-flip .8s cubic-bezier(.2, .8, .2, 1) .15s both; }
+#app.fresh .soc a { animation: pop-in .4s cubic-bezier(.3, 1.5, .5, 1) both; }
+#app.fresh .soc a:nth-child(2) { animation-delay: .05s; } #app.fresh .soc a:nth-child(3) { animation-delay: .1s; } #app.fresh .soc a:nth-child(n+4) { animation-delay: .15s; }
+#app.fresh .life-journal li { animation: rise-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+@media (max-width: 480px) { .panel.banded { padding-top: 96px; } .page-band { height: 160px; } }
+@media (prefers-reduced-motion: reduce) {
+  .page-band img.hero-photo, .endings .end, .share .pic, .soc a, .dstats div, details.eg { transform: none !important; }
+}
 </style>
 
 <div class="wrap">
@@ -3530,7 +3565,7 @@ function startHeroRotate() {
 }
 // 2.5D parallax: the photo and the weather move at different speeds with the mouse, phone tilt and scrolling
 document.addEventListener('pointermove', e => {
-  const hero = e.target && e.target.closest && e.target.closest('.home-hero, .weekly-hero, .life-art, .ar-home-hero, .ar-turn-head, .daily-scene');
+  const hero = e.target && e.target.closest && e.target.closest('.home-hero, .weekly-hero, .life-art, .ar-home-hero, .ar-turn-head, .daily-scene, .banded, .ar-page-head');
   if (hero && hero.closest('#arena-root.calm')) return;
   if (!hero || e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const r = hero.getBoundingClientRect();
@@ -3543,7 +3578,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 addEventListener('deviceorientation', e => {
   if (e.gamma == null || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.querySelectorAll('.home-hero, .weekly-hero, .life-art, .ar-home-hero, .ar-turn-head, .daily-scene').forEach(hero => hero.style.setProperty('--px', `${Math.max(-15, Math.min(15, e.gamma)) / 2}px`));
+  document.querySelectorAll('.home-hero, .weekly-hero, .life-art, .ar-home-hero, .ar-turn-head, .daily-scene, .banded, .ar-page-head').forEach(hero => hero.style.setProperty('--px', `${Math.max(-15, Math.min(15, e.gamma)) / 2}px`));
 });
 function setupView() {
   return `${heroView()}${introView()}${wahalaTeaser()}<section class="panel setup" id="setup-panel">
@@ -3594,7 +3629,7 @@ const CITY_LIGHTS = [[62, 38], [71, 30], [78, 44], [84, 34], [90, 47], [67, 52],
 let tilted = null;
 document.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const el = e.target && e.target.closest && e.target.closest('.card:not(:disabled), .choice, .opts .opt, .lifecard, .ar-card:not(:disabled), .ar-choice, .ar-tile, .ar-seat:not(.open), .ar-award');
+  const el = e.target && e.target.closest && e.target.closest('.card:not(:disabled), .choice, .opts .opt, .lifecard, .endings .end, .share .pic, .soc a, .dstats div, .ar-card:not(:disabled), .ar-choice, .ar-tile, .ar-seat:not(.open), .ar-award, .ar-item, .ar-stat');
   if (el && el.closest('#arena-root.calm')) return;
   if (tilted && tilted !== el) { tilted.style.removeProperty('--rx'); tilted.style.removeProperty('--ry'); }
   tilted = el;
@@ -3621,21 +3656,27 @@ function render() {
   db.hidden = showDaily || showHelp || showHall; db.classList.toggle('todo', !dd);
   db.textContent = `🔥 ${LANG === 'pg' ? 'Daily wahala' : 'Daily wahala'}${liveStreak() ? ' · ' + liveStreak() : ''}`;
   db.setAttribute('aria-label', dd ? 'Daily Naija Wahala: done today' : 'Daily Naija Wahala: not played today');
-  if (showShareGame) { app.innerHTML = shareGameView(); return; }
+  const band = (html, key) => {
+    app.innerHTML = html;
+    const p = app.querySelector('.panel'), city = S ? (S.abroad ? 'north' : S.region) : setup.region;
+    if (p && !p.querySelector('.page-band')) { p.classList.add('banded', `hero-${city}`); p.insertAdjacentHTML('afterbegin', `<div class="page-band" aria-hidden="true">${scene(city)}<img class="hero-photo" src="./japa/${city}.webp" alt="" onerror="this.remove()">${heroFx(city)}</div>`); }
+    app.classList.toggle('fresh', key !== lastStep); lastStep = key;
+  };
+  if (showShareGame) { band(shareGameView(), 'o|sharegame'); return; }
   if (showDaily) {
     app.innerHTML = dailyView(); startWahalaClock();
     const step = `daily|${playedToday() ? 1 : 0}`; app.classList.toggle('fresh', step !== lastStep); lastStep = step;
     return;
   }
-  if (showInstall) { app.innerHTML = installView(); return; }
-  if (showHelp) { app.innerHTML = helpView(); return; }
-  if (showShare && S) { app.innerHTML = shareView(); return; }
-  if (showHall) { app.innerHTML = hallView(); return; }
+  if (showInstall) { band(installView(), 'o|install'); return; }
+  if (showHelp) { band(helpView(), 'o|help|' + helpMode); return; }
+  if (showShare && S) { band(shareView(), 'o|share|' + (sharePic ? 1 : 0)); return; }
+  if (showHall) { band(hallView(), 'o|hall'); return; }
   if (!S) { app.classList.remove('fresh'); lastStep = ''; lastShown = null; app.innerHTML = setupView(); startWahalaClock(); startHeroRotate(); return; }
   if (confirmReset) {
-    app.innerHTML = `<section class="panel"><h2>Start a new game?</h2>
+    band(`<section class="panel"><h2>Start a new game?</h2>
       <p style="margin:0">${esc(S.name)}'s current life (week ${S.week}) will be deleted. This cannot be undone.</p>
-      <div class="row"><button class="btn" data-act="restart">Yes, start over</button><button class="btn ghost" data-act="reset-no">Keep playing</button></div></section>`;
+      <div class="row"><button class="btn" data-act="restart">Yes, start over</button><button class="btn ghost" data-act="reset-no">Keep playing</button></div></section>`, 'o|reset');
     return;
   }
   if (S.phase === 'life' && !S.queue.length) settle(); // safety net for an out-of-step save

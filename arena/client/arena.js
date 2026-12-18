@@ -184,7 +184,23 @@
       ${session ? `<a href="#arena/sync" class="ar-chip-link" aria-label="Sync status">${chip}</a>` : ''}`;
   }
   const main = () => document.getElementById('ar-main');
-  function paint(html, fresh = true) { const m = main(); if (m) { m.innerHTML = html; m.classList.toggle('ar-fresh', fresh); } }
+  // fresh (entrance motion) only when the page changes, unless the caller says otherwise; live refreshes stay still
+  let lastPaintHash = '';
+  function paint(html, fresh) {
+    const m = main(); if (!m) return;
+    if (fresh === undefined) fresh = location.hash !== lastPaintHash;
+    lastPaintHash = location.hash;
+    m.innerHTML = html; m.classList.toggle('ar-fresh', fresh);
+    // every other page gets a skyline band on its first headed panel
+    if (!m.querySelector('.ar-scene')) {
+      const head = [...m.querySelectorAll('.ar-panel, .ar-stage')].find(p => !p.classList.contains('ar-stage') && p.querySelector('h1, h2'));
+      if (head) {
+        const route = location.hash.replace(/r_[a-z0-9]+|p_[a-z0-9]+|\/\d+/gi, ''), cities = ['lagos', 'kano', 'enugu', 'ph', 'north'];
+        const city = cities[[...route].reduce((n, c) => n + c.charCodeAt(0), 0) % cities.length];
+        head.classList.add('ar-page-head'); head.insertAdjacentHTML('afterbegin', sceneHtml(city).replace('class="ar-scene', 'class="ar-scene ar-band'));
+      }
+    }
+  }
   // 2.5D city scene (photo + weather + sky) used on the Arena home and on each turn; looks only
   const sceneHtml = (city, sky) => `<div class="ar-scene hero-${city}" aria-hidden="true">${typeof scene === 'function' ? scene(city) : ''}<img class="hero-photo" src="./japa/${city}.webp" alt="" onerror="this.remove()">${typeof heroFx === 'function' ? heroFx(city) : ''}${sky ? `<div class="ar-night" style="opacity:${sky.night}"></div>` : ''}</div>`;
   function loading() { paint(`<div class="ar-skel"></div><div class="ar-skel"></div><div class="ar-skel"></div>`); }
