@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { defaultPlayer, endGame, eventFor, finishWeek, newGame, transaction, useAction, visa } from '../src/game.ts'
+import { avatarName, defaultPlayer, endGame, eventFor, finishWeek, hairs, newGame, transaction, useAction, visa } from '../src/game.ts'
+import { existsSync } from 'node:fs'
 
 test('the opening preview and a new run have distinct starting states', () => {
   const demo = newGame(defaultPlayer, true)
@@ -8,6 +9,18 @@ test('the opening preview and a new run have distinct starting states', () => {
   assert.equal(demo.cash, 1240000)
   assert.equal(demo.stats[1], 62)
   assert.equal(newGame().week, 1)
+})
+
+test('both avatar choices support every hairstyle and older saves keep their original look', () => {
+  for (const gender of ['Male', 'Female', undefined]) {
+    for (const hair of hairs.keys()) {
+      const game = newGame({ ...defaultPlayer, gender, hair })
+      const player = JSON.parse(JSON.stringify(game)).player
+      const sprite = avatarName(player)
+      assert.equal(sprite, gender === 'Female' ? `avatar-female-${hair}` : `avatar-${hair}`)
+      assert.ok(existsSync(new URL(`../public/japa/${sprite}.webp`, import.meta.url)))
+    }
+  }
 })
 
 test('actions spend time and affect the shared ledger; Enugu gets a hustle bonus', () => {

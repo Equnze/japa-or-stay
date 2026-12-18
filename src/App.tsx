@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { actions, asset, cities, clamp, dailyEvent, dailyNumber, defaultPlayer, endGame, eventFor, events, finishWeek, hairs, milestones, money, newGame, outfits, paths, readStore, skins, sources, stats, traits, transaction, useAction, visa, writeStore, type Game, type LifeEvent, type Memory, type Player, type Result } from './game'
+import { actions, asset, avatarName, cities, clamp, dailyEvent, dailyNumber, defaultPlayer, endGame, eventFor, events, finishWeek, genders, hairs, milestones, money, newGame, outfits, paths, readStore, skins, sources, stats, traits, transaction, useAction, visa, writeStore, type Game, type LifeEvent, type Memory, type Player, type Result } from './game'
 import './style.css'
 
 const icons: Record<string, string> = {
@@ -18,9 +18,10 @@ function Art({ name, className = '', alt = '', style }: { name: string; classNam
 function Face({ who, name, className = '' }: { who: number; name: string; className?: string }) { return <Art name={`person-${who}`} alt={name} className={`face ${className}`} /> }
 function Avatar({ player, scores, className = '' }: { player: Player; scores?: number[]; className?: string }) {
   const low = scores && scores[0] < 30
+  const sprite = avatarName(player)
   return <div className={`figure ${low ? 'tired' : ''} ${className}`} title={scores ? scores[2] < 35 ? 'Feeling under the weather' : low ? 'Low on energy' : scores[1] > 72 ? 'In good spirits' : 'Taking it one day at a time' : undefined}>
-    <Art name={`avatar-${player.hair}`} alt={`${player.name}, with ${hairs[player.hair].toLowerCase()}`} style={{ filter: `brightness(${[.76, .88, 1, 1.10, 1.22][player.skin]})` }} className="figure-image" />
-    {player.outfit > 0 && <span className="outfit" style={{ background: outfits[player.outfit], maskImage: `url(${asset(`avatar-${player.hair}`)})` }} />}
+    <Art name={sprite} alt={`${player.name}, ${player.gender ?? 'Male'} character with ${hairs[player.hair].toLowerCase()}`} style={{ filter: `brightness(${[.76, .88, 1, 1.10, 1.22][player.skin]})` }} className="figure-image" />
+    {player.outfit > 0 && <span className="outfit" style={{ background: outfits[player.outfit], maskImage: `url(${asset(sprite)})` }} />}
     {scores && (scores[2] < 35 || scores[1] > 72) && <span className="figure-mood"><Icon name={scores[2] < 35 ? 'heart' : 'smile'} size={15} /></span>}
   </div>
 }
@@ -204,6 +205,7 @@ function Appearance({ player, set, t }: SetupProps) {
   const random = (size: number) => Math.floor(Math.random() * size)
   return <>
     <label className="field">{t('Your name', 'Your name')}<input value={player.name} onChange={e => set({ ...player, name: e.target.value })} required maxLength={24} /></label>
+    <fieldset><legend>{t('Gender', 'Gender')}</legend><div className="flex flex-wrap gap-2">{genders.map(gender => <button key={gender} type="button" className="button plain" aria-pressed={(player.gender ?? 'Male') === gender} onClick={() => set({ ...player, gender })}>{gender}</button>)}</div></fieldset>
     <fieldset><legend>{t('Skin tone', 'Skin colour')}</legend><div className="flex gap-2 flex-wrap">{skins.map((c, i) => <button key={c} type="button" className="swatch" aria-label={`Skin tone ${i + 1}`} aria-pressed={player.skin === i} style={{ background: c }} onClick={() => set({ ...player, skin: i })} />)}</div></fieldset>
     <fieldset><legend>{t('Hairstyle & headwear', 'Hair and headwear')}</legend><div className="flex gap-2 flex-wrap">{hairs.map((h, i) => <button type="button" key={h} className="button plain" aria-pressed={player.hair === i} onClick={() => set({ ...player, hair: i })}>{h}</button>)}</div></fieldset>
     <fieldset><legend>{t('Outfit colour', 'Cloth colour')}</legend><div className="flex gap-2 flex-wrap">{outfits.map((c, i) => <button key={c} type="button" className="swatch" aria-label={`Outfit colour ${i + 1}`} aria-pressed={player.outfit === i} style={{ background: c }} onClick={() => set({ ...player, outfit: i })} />)}</div></fieldset>

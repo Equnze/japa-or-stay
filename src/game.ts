@@ -16,7 +16,9 @@ export const sources = ['Salary', 'Hustle', 'Business', 'Rent', 'Food', 'Black t
 export type Source = typeof sources[number]
 export type Entry = { week: number; label: Source; amount: number }
 export type Scores = number[]
-export type Player = { name: string; city: number; path: number; skin: number; hair: number; outfit: number; trait?: string }
+export const genders = ['Male', 'Female'] as const
+export type Player = { name: string; city: number; path: number; skin: number; hair: number; outfit: number; trait?: string; gender?: typeof genders[number] }
+export const avatarName = (player: Player) => `avatar-${player.gender === 'Female' ? 'female-' : ''}${player.hair}`
 export type Memory = { week: number; title: string; text: string }
 export type Result = { player: Player; ending: 'Stay' | 'Japa'; week: number; cash: number }
 export type Game = {
@@ -73,7 +75,7 @@ export const events: Record<string, LifeEvent> = {
 export const money = (n: number) => `${n < 0 ? '−' : ''}₦${Math.abs(Math.round(n)).toLocaleString('en-NG')}`
 export const clamp = (n: number) => Math.min(100, Math.max(0, n))
 export const asset = (name: string) => `${import.meta.env.BASE_URL}japa/${name}.webp`
-export const defaultPlayer: Player = { name: 'Tobi', city: 0, path: 0, skin: 2, hair: 0, outfit: 0 }
+export const defaultPlayer: Player = { name: 'Tobi', city: 0, path: 0, skin: 2, hair: 0, outfit: 0, gender: 'Male' }
 const opening = [74, 68, 81, 60, 53]
 export function newGame(player = defaultPlayer, demo = false): Game {
   const week = demo ? 37 : 1, cash = demo ? 1240000 : 180000
