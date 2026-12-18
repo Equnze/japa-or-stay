@@ -153,11 +153,17 @@ table.ledger tr.total td { border-bottom: 0; font-weight: 700; padding-top: 8px;
 .avopts { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
 .avopts .looks small.note { min-width: 46px; }
 .avopts .swatch { width: 28px; height: 28px; }
-.avtabs { align-self: flex-start; flex-wrap: wrap; }
+.avtabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+.avtabs button { min-height: 44px; padding: 4px 2px; font-size: 14px; white-space: normal; }
 .wardrobe-control { min-height: 44px; font-size: 14px; }
+.fabric-picker { display: grid; gap: 8px; }
 .fabric-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.fabric-options .lookbtn { display: flex; align-items: center; gap: 7px; text-align: left; border-radius: 12px; padding-inline: 8px; }
-.fabric-options i { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--line); flex: none; }
+.fabric-options .lookbtn { display: flex; align-items: center; min-width: 0; gap: 8px; text-align: left; white-space: normal; border-radius: 12px; padding: 8px; }
+.fabric-options i { width: 23px; height: 30px; border-radius: 5px; border: 1px solid var(--line); flex: none; }
+.fabric-options strong, .fabric-options small { display: block; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+.fabric-options small { color: var(--ink); font-weight: 400; margin-top: 3px; }
+.avopts .outfit-colours .swatch { width: 44px; height: 44px; }
+.avtabs button:focus-visible, .outfit-colours .swatch:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .wardrobe-control:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 @media (max-width: 480px) { .avbuild { flex-direction: column; align-items: stretch; } .avprev { flex-direction: row; justify-content: center; } }
 .fx { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
@@ -2012,14 +2018,14 @@ const AV_OPTS = {
 const AV_DEFAULT = { body: 'f', skin: 2, hair: 'braids', hc: 0, head: 'none', outfit: 'ankara', oc: 0, glasses: false, earrings: true, beard: false, necklace: false };
 const AV_FABRICS = {
   f: [
-    ['ankara', 'Ankara', 'repeating-linear-gradient(45deg,#a64625 0 4px,#e9ac45 4px 6px,#255843 6px 10px)'],
-    ['satin', 'Satin', 'linear-gradient(135deg,#511527,#c2526f,#711c3c)'],
-    ['aso-oke', 'Aso Oke', 'repeating-linear-gradient(135deg,#195d41 0 4px,#c7a650 4px 6px)']
+    ['ankara', 'Ankara', 'repeating-linear-gradient(45deg,#a64625 0 4px,#e9ac45 4px 6px,#255843 6px 10px)', 'Fitted sweetheart neckline'],
+    ['satin', 'Satin', 'linear-gradient(135deg,#511527,#c2526f,#711c3c)', 'Soft draped neckline'],
+    ['aso-oke', 'Aso Oke', 'repeating-linear-gradient(135deg,#195d41 0 4px,#c7a650 4px 6px)', 'Woven one-shoulder cut']
   ],
   m: [
-    ['ankara', 'Ankara', 'repeating-linear-gradient(45deg,#194e38 0 4px,#e4a747 4px 6px)'],
-    ['linen', 'Linen', 'repeating-linear-gradient(90deg,#eadbc0 0 3px,#c5b18f 3px 4px)'],
-    ['adire', 'Adire', 'repeating-linear-gradient(135deg,#24477d 0 4px,#8ca9d4 4px 6px)']
+    ['ankara', 'Ankara', 'repeating-linear-gradient(45deg,#194e38 0 4px,#e4a747 4px 6px)', 'Tailored print shirt'],
+    ['linen', 'Linen', 'repeating-linear-gradient(90deg,#eadbc0 0 3px,#c5b18f 3px 4px)', 'Light band-collar shirt'],
+    ['adire', 'Adire', 'repeating-linear-gradient(135deg,#24477d 0 4px,#8ca9d4 4px 6px)', 'Indigo-dyed tunic']
   ]
 };
 const fabricsFor = body => body === 'm' ? AV_FABRICS.m : AV_FABRICS.f;
@@ -3112,24 +3118,24 @@ function introView() {
 }
 let lookTab = 'hair';
 function fabricPicker(av, action) {
-  const casual = ['tee', 'Everyday cotton', '#777550'];
+  const casual = ['tee', 'Cotton', '#777550', 'Everyday T-shirt'];
   const selected = av.outfit;
-  return `<div role="group" aria-label="${LANG === 'pg' ? 'Cloth material' : 'Clothing fabric'}">
+  return `<div class="fabric-picker" role="group" aria-label="${LANG === 'pg' ? 'Cloth material' : 'Clothing fabric'}">
     <span class="label">${LANG === 'pg' ? 'Cloth material' : 'Clothing fabric'}</span>
-    <div class="fabric-options">${[casual, ...fabricsFor(av.body)].map(([key, name, swatch]) =>
-      `<button type="button" class="lookbtn wardrobe-control" data-act="${action}" data-k="outfit" data-v="${key}" aria-pressed="${selected === key}"><i aria-hidden="true" style="background:${swatch}"></i>${name}</button>`).join('')}</div>
+    <div class="fabric-options">${[...fabricsFor(av.body), casual].map(([key, name, swatch, cut]) =>
+      `<button type="button" class="lookbtn wardrobe-control" data-act="${action}" data-k="outfit" data-v="${key}" aria-pressed="${selected === key}"><i aria-hidden="true" style="background:${swatch}"></i><span><strong>${name}</strong><small>${cut}</small></span></button>`).join('')}</div>
   </div>`;
 }
 function lookPicker() {
   const v = setup.av, chip = (k, val, label) => `<button class="lookbtn" data-act="av" data-k="${k}" data-v="${val}" aria-pressed="${String(v[k]) === String(val)}">${label}</button>`;
   const dots = (k, cols, name) => cols.map((c, i) => `<button class="swatch" data-act="av" data-k="${k}" data-v="${i}" aria-label="${name} ${i + 1}" aria-pressed="${v[k] === i}" style="background:${Array.isArray(c) ? `linear-gradient(135deg, ${c[0]} 55%, ${c[1]} 55%)` : c}"></button>`).join('');
-  const tabs = { hair: 'Hair', head: 'Headwear', outfit: 'Outfit & fabric', extras: 'Extras' };
+  const tabs = { hair: 'Hair', head: 'Headwear', outfit: 'Outfit', extras: 'Extras' };
   const panel = {
     hair: `<div class="looks" role="group" aria-label="Hairstyle">${Object.entries(AV_OPTS.hair).map(([k, l]) => chip('hair', k, l)).join('')}</div>
       <div class="looks" role="group" aria-label="Hair colour"><small class="note">Colour</small>${dots('hc', AV_HAIRCOL, 'Hair colour')}</div>`,
     head: `<div class="looks" role="group" aria-label="Headwear">${Object.entries(AV_OPTS.head).map(([k, l]) => chip('head', k, l)).join('')}</div>`,
-    outfit: `${fabricPicker(v, 'av')}<div class="looks" role="group" aria-label="Classic outfit styles">${['shirt', 'kaftan'].map(k => chip('outfit', k, AV_OPTS.outfit[k])).join('')}</div>
-      <div class="looks" role="group" aria-label="Outfit colour"><small class="note">Colour</small>${dots('oc', AV_OUTCOL, 'Outfit colour')}</div>`,
+    outfit: `${fabricPicker(v, 'av')}<div class="looks" role="group" aria-label="Classic outfit styles"><small class="note">Classic</small>${['shirt', 'kaftan'].map(k => chip('outfit', k, AV_OPTS.outfit[k])).join('')}</div>
+      <div class="looks outfit-colours" role="group" aria-label="Outfit colour"><small class="note">Colour</small>${dots('oc', AV_OUTCOL, 'Outfit colour')}</div>`,
     extras: `<div class="looks" role="group" aria-label="Extras">${Object.entries(AV_OPTS.extras).map(([k, l]) => `<button class="lookbtn" data-act="avt" data-k="${k}" aria-pressed="${!!v[k]}">${v[k] ? '✓ ' : ''}${l}</button>`).join('')}</div>`
   };
   return `<div class="avbuild">
@@ -3407,7 +3413,7 @@ document.addEventListener('click', e => {
     }
     const y = window.scrollY; render(); window.scrollTo({ top: y });
     if (a === 'avtab') app.querySelector('[data-act="avtab"][aria-pressed="true"]')?.focus({ preventScroll: true });
-    else if (a === 'av' && (k === 'outfit' || k === 'body')) app.querySelector(`[data-k="${k}"][aria-pressed="true"]`)?.focus({ preventScroll: true });
+    else if (a === 'av') app.querySelector(`[data-k="${k}"][aria-pressed="true"]`)?.focus({ preventScroll: true });
     return;
   }
   if (a === 'start') { const n = (document.getElementById('nm').value || 'Ada').trim().slice(0, 20); S = newState(n, setup.region, setup.trait, AV_SKINS[setup.av.skin], 'custom'); S.av = { ...setup.av }; dealHand(); log(`<b>Start:</b> ${esc(n)} begins life in ${REG().name} with ${naira(S.money)}.`); save(); }

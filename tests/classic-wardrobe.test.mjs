@@ -5,10 +5,13 @@ import game from './load-game.js'
 test('classic setup offers a different set of fabrics for each body', () => {
   const { run } = game.loadGame()
   assert.match(run("lookTab = 'outfit'; lookPicker()"), /Aso Oke/)
+  assert.match(run('lookPicker()'), /Woven one-shoulder cut/)
+  assert.match(run('lookPicker()'), /Outfit colour/)
   assert.doesNotMatch(run('lookPicker()'), /Adire/)
   const male = run("setup.av.body = 'm'; lookPicker()")
   assert.match(male, /Linen/)
   assert.match(male, /Adire/)
+  assert.match(male, /Indigo-dyed tunic/)
   assert.doesNotMatch(male, /Satin/)
 })
 
