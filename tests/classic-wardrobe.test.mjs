@@ -50,3 +50,18 @@ test('classic planner displays all 21 blocks and reflects the selected cards', (
   assert.match(picked, /4 \/ 21 used/)
   assert.equal((picked.match(/<i class="used">/g) || []).length, 4)
 })
+
+test('Life happens shows choice effects, then the actual outcome and journal record', () => {
+  const { run } = game.loadGame()
+  const event = run("S = newState('Ada', 'enugu', 'hustler', AV_SKINS[2], 'custom'); S.phase = 'life'; S.queue = [{ id: 'y_giving', p: { amt: 9000 } }]; lifeView()")
+  assert.match(event, /Harvest and giving season/)
+  assert.match(event, /What will you do\?/)
+  assert.match(event, /\+10 community, \+5 mood/)
+  const outcome = run('choose(0); lifeView()')
+  assert.match(outcome, /What your choice did/)
+  assert.match(outcome, /Your name was read out with thanks/)
+  assert.match(outcome, /Go to settle up/)
+  assert.equal(run('S.money'), 191000)
+  assert.match(run('logView()'), /Harvest and giving season/)
+  assert.match(run("for (let i = 0; i < 5; i++) log('Played an action'); logView()"), /Earlier entries \(2\)/)
+})

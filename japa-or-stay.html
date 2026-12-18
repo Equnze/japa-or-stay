@@ -330,6 +330,32 @@ a.btn { color: #1B1405; }
 .weekly-planner .card .meta, .weekly-planner .row > .note { font-size: 14px; }
 .weekly-planner .card .meta { flex-wrap: wrap; }
 .weekly-planner .btn { min-height: 44px; }
+.life-stage .phase-tabs { font-size: 14px; }
+.life-stage .label, .life-journal .label { font-size: 14px; letter-spacing: .05em; }
+.life-stage .weekfx, .life-story, .life-stage .result { padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.life-stage .weekfx { gap: 7px; }
+.life-stage .fxc { font-size: 14px; padding: 3px 8px; }
+.life-event-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.life-event-meta span:last-child { color: var(--muted); font-family: var(--font-num); }
+.life-story { display: grid; gap: 10px; background: linear-gradient(145deg, color-mix(in srgb, var(--gold) 7%, var(--bg)), var(--surface-2)); }
+.life-story h2 { font-size: clamp(22px, 5vw, 29px); overflow-wrap: anywhere; }
+.life-story .quote { border-inline-start: 2px solid var(--gold); padding-inline-start: 10px; color: var(--ink); font-style: normal; }
+.life-stage fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.life-stage legend { padding: 0 0 8px; font-weight: 700; }
+.life-stage .choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; min-height: 56px; }
+.life-stage .choice small { grid-column: 1; font-size: 14px; }
+.life-stage .choice strong { font-size: 15px; }
+.life-stage .choice .choice-arrow { grid-column: 2; grid-row: 1 / span 2; color: var(--gold-2); }
+.life-stage .choice:active { transform: translateY(1px); }
+.life-stage .result { border-inline-start: 3px solid var(--good); }
+.life-stage .result p { margin: 4px 0 7px; }
+.life-stage .btn { min-height: 44px; }
+.life-journal ol { list-style: none; padding: 0; margin: 0; }
+.life-journal li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; padding-block: 9px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; font-size: 14px; }
+.life-journal li strong { font-weight: 700; }
+.journal-week { align-self: start; text-align: center; font: 600 14px var(--font-num); background: var(--chip); border-radius: 6px; padding: 3px; }
+.life-journal summary { min-height: 44px; padding: 11px 3px; cursor: pointer; color: var(--ink); }
+.life-journal summary:focus-visible, .life-stage [tabindex="-1"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .weekly-board { gap: 14px; }
 .weekly-hero { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; color: #f7f3e8; background: #10221a; }
 .weekly-hero > .scene, .weekly-skyline { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
@@ -2700,14 +2726,19 @@ function planView() {
 }
 function lifeView() {
   const q = S.queue[0]; const v = eventView(q);
+  const pg = LANG === 'pg', remaining = S.queue.length - 1;
+  const nextLabel = S.ending ? t('cont') : remaining ? (pg ? 'Next matter' : 'Next event') : (pg ? 'Go settle up' : 'Go to settle up');
   const body = S.result
-    ? `<div class="result">${esc(S.result)}${chipsHtml(S.resultFx)}</div><button class="btn" data-act="next">${t('cont')}</button>`
-    : `<div class="choices">${v.choices.map((c, i) => `<button class="choice" data-act="choose" data-i="${i}"><span>${esc(c.l)}</span>${c.h ? `<small>${esc(c.h)}</small>` : ''}</button>`).join('')}</div>`;
-  return `<section class="panel event">${tabs('life')}
+    ? `<div class="result" tabindex="-1" id="life-outcome"><strong>${pg ? 'Na wetin happen' : 'What your choice did'}</strong><p>${esc(S.result)}</p>${chipsHtml(S.resultFx)}</div>
+       <button class="btn" data-act="next">${nextLabel} <span aria-hidden="true">→</span></button>`
+    : `<fieldset><legend>${pg ? 'Wetin you go do?' : 'What will you do?'}</legend><div class="choices">${v.choices.map((c, i) => `<button class="choice" data-act="choose" data-i="${i}"><strong>${esc(c.l)}</strong>${c.h ? `<small>${esc(c.h)}</small>` : ''}<span class="choice-arrow" aria-hidden="true">→</span></button>`).join('')}</div></fieldset>`;
+  return `<section class="panel event life-stage" aria-labelledby="life-event-title">${tabs('life')}
     ${S.weekFx && S.weekFx.length ? `<div class="weekfx"><span class="label">${t('yourWeek')}</span>${chipsHtml(S.weekFx)}</div>` : ''}
-    <div class="who">${eventArt(q.id, v.who, q.p)}<div><div class="label">${esc(v.who)}</div><h2>${esc(v.title)}</h2></div></div>
-    <p class="quote" style="margin:0">${esc(v.text)}</p>${body}
-    ${S.queue.length > 1 ? `<span class="note">${S.queue.length - 1} more this week</span>` : ''}</section>`;
+    <div class="life-story">
+      <div class="life-event-meta"><span class="label">${pg ? 'Wetin land this week' : 'This week’s event'}</span>${remaining ? `<span>${remaining} ${pg ? 'more dey' : 'more after this'}</span>` : ''}</div>
+      <div class="who">${eventArt(q.id, v.who, q.p)}<div><div class="label">${esc(v.who)}</div><h2 id="life-event-title" tabindex="-1">${esc(v.title)}</h2></div></div>
+      <p class="quote" style="margin:0">${esc(v.text)}</p>
+    </div>${body}</section>`;
 }
 function settleView() {
   const L = S.ledger; const net = L.lines.reduce((a, [, v]) => a + v, 0);
@@ -3230,7 +3261,14 @@ function setupView() {
 }
 function logView() {
   if (!S.log.length) return '';
-  return `<section class="panel"><span class="label">${t('log')}</span><div class="log">${S.log.slice(0, 14).map(l => `<div>W${l.w} · ${l.m}</div>`).join('')}</div></section>`;
+  const pg = LANG === 'pg';
+  const entries = list => `<ol>${list.map(l => `<li><span class="journal-week" aria-label="${t('week')} ${l.w}">W${l.w}</span><div>${l.m}</div></li>`).join('')}</ol>`;
+  const recent = S.log.slice(0, 4), older = S.log.slice(4);
+  return `<section class="panel life-journal" aria-labelledby="journal-title">
+    <div><span class="label">${pg ? 'Your gist' : 'Life journal'}</span><h2 id="journal-title">${t('log')}</h2></div>
+    ${entries(recent)}
+    ${older.length ? `<details><summary>${pg ? 'See earlier gist' : 'Earlier entries'} (${older.length})</summary>${entries(older)}</details>` : ''}
+  </section>`;
 }
 function render() {
   const yr = S && S.week > 52 ? 'Year 2' : 'Year 1';
@@ -3515,10 +3553,13 @@ document.addEventListener('click', e => {
   }
   render();
   if (a === 'card') app.querySelector(`[data-act="card"][data-k="${b.dataset.k}"]`)?.focus({ preventScroll: true });
+  if (a === 'choose') document.getElementById('life-outcome')?.focus();
+  if (a === 'next') document.getElementById('life-event-title')?.focus({ preventScroll: true });
   // mid-week steps: jump to the play area (cards, event or money summary), not the top of the page, so phone players don't scroll past the stats every time
   const tabs = document.querySelector('.phase-tabs');
-  if (['end', 'next', 'nextweek'].includes(a) && tabs) tabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  else if (['end', 'next', 'nextweek', 'start', 'restart'].includes(a)) window.scrollTo({ top: 0, behavior: 'smooth' });
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  if (['end', 'next', 'nextweek'].includes(a) && tabs) tabs.scrollIntoView({ behavior, block: 'start' });
+  else if (['end', 'next', 'nextweek', 'start', 'restart'].includes(a)) window.scrollTo({ top: 0, behavior });
 });
 
 window.claude?.hot?.snapshot?.(() => ({ S, setup }));
