@@ -286,6 +286,13 @@ input[type=range] { width:100%; min-height:44px; accent-color:#f3b53a; }
 .confetti { position:fixed; inset:0; pointer-events:none; z-index:35; overflow:hidden; }
 .confetti i { position:absolute; left:var(--x); top:-15px; width:8px; height:13px; border-radius:2px; background:var(--c); animation:confetti 1.45s var(--d) ease-in both; }
 .view-enter { animation:view-in .32s ease-out both; }
+.home-daily { border-color:color-mix(in srgb,var(--gold),var(--border) 55%); background:linear-gradient(120deg,color-mix(in srgb,var(--gold),var(--panel) 94%),var(--panel) 80%); }
+.home-daily .button { flex-shrink:0; }
+.home-look-scene { min-height:290px; }
+.home-look-scene h2 { font-size:clamp(30px,3.2vw,45px); overflow-wrap:anywhere; }
+.home-look-scene .scene-player { height:85%; right:14%; bottom:6%; }
+.home-trait { align-content:start; background:var(--inset); }
+.home-trait[aria-pressed=true] { border-color:var(--gold); background:color-mix(in srgb,var(--gold),var(--panel) 87%); }
 @keyframes view-in { from { opacity:.65; translate:7px 4px; } to { opacity:1; translate:0 0; } }
 @keyframes breathe { 50% { scale:1 1.014; } }
 @keyframes grow { from { transform:scaleX(.08); } to { transform:scaleX(1); } }
@@ -365,6 +372,7 @@ input[type=range] { width:100%; min-height:44px; accent-color:#f3b53a; }
   .home-scene { min-height:345px; }
   .home-scene .scene-content { padding:15px; max-width:94%; }
   .home-scene h2 { max-width:245px; }
+  .home-look-scene { min-height:203px; grid-row:1; }
   .feature-panel { padding:15px; gap:12px; }
   .ending-grid .decision-scene { min-height:90px; }
   .stat-row { grid-template-columns:27px 82px minmax(16px,1fr) 24px; }

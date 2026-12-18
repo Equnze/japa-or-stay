@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { actions, asset, cities, clamp, dailyNumber, defaultPlayer, endGame, eventFor, events, finishWeek, hairs, milestones, money, newGame, outfits, paths, readStore, skins, sources, stats, transaction, useAction, visa, writeStore, type Game, type LifeEvent, type Memory, type Player, type Result } from './game'
+import { actions, asset, cities, clamp, dailyEvent, dailyNumber, defaultPlayer, endGame, eventFor, events, finishWeek, hairs, milestones, money, newGame, outfits, paths, readStore, skins, sources, stats, traits, transaction, useAction, visa, writeStore, type Game, type LifeEvent, type Memory, type Player, type Result } from './game'
 import './style.css'
 
 const icons: Record<string, string> = {
@@ -199,13 +199,34 @@ function Embassy({ game, t, act }: { game: Game; t: Translate; act: () => void }
     </section><Scene city={4} className="mini-scene"><div className="scene-content"><span className="scene-badge"><Icon name="pin" size={15} /> Northland</span><h2>{t('A colder kind of hustle.', 'Different cold, same hustle.')}</h2></div></Scene>
   </div></>
 }
-function Creator({ player, set, t, next }: { player: Player; set: (p: Player) => void; t: Translate; next: () => void }) {
+type SetupProps = { player: Player; set: (p: Player) => void; t: Translate }
+function Appearance({ player, set, t }: SetupProps) {
+  const random = (size: number) => Math.floor(Math.random() * size)
+  return <>
+    <label className="field">{t('Your name', 'Your name')}<input value={player.name} onChange={e => set({ ...player, name: e.target.value })} required maxLength={24} /></label>
+    <fieldset><legend>{t('Skin tone', 'Skin colour')}</legend><div className="flex gap-2 flex-wrap">{skins.map((c, i) => <button key={c} type="button" className="swatch" aria-label={`Skin tone ${i + 1}`} aria-pressed={player.skin === i} style={{ background: c }} onClick={() => set({ ...player, skin: i })} />)}</div></fieldset>
+    <fieldset><legend>{t('Hairstyle & headwear', 'Hair and headwear')}</legend><div className="flex gap-2 flex-wrap">{hairs.map((h, i) => <button type="button" key={h} className="button plain" aria-pressed={player.hair === i} onClick={() => set({ ...player, hair: i })}>{h}</button>)}</div></fieldset>
+    <fieldset><legend>{t('Outfit colour', 'Cloth colour')}</legend><div className="flex gap-2 flex-wrap">{outfits.map((c, i) => <button key={c} type="button" className="swatch" aria-label={`Outfit colour ${i + 1}`} aria-pressed={player.outfit === i} style={{ background: c }} onClick={() => set({ ...player, outfit: i })} />)}</div></fieldset>
+    <div><Btn onClick={() => set({ ...player, skin: random(skins.length), hair: (player.hair + 1 + random(hairs.length - 1)) % hairs.length, outfit: random(outfits.length) })}><Icon name="spark" size={16} /> {t('Surprise me', 'Surprise me')}</Btn></div>
+  </>
+}
+function CityCards({ player, set, t }: SetupProps) {
+  const notes = [
+    t('Lagoon life and a busy market', 'Lagoon breeze and market hustle'),
+    t('Lower living costs', 'Life no too cost'),
+    t('Nollywood audition bonus', 'Nollywood audition bonus'),
+    t('Waterfront life, flood risk', 'Waterfront life, water fit rise'),
+  ]
+  return <div className="city-grid">{cities.slice(0, 4).map((c, i) => <button type="button" key={c.id} className="panel city-card" aria-pressed={player.city === i} onClick={() => set({ ...player, city: i })}><Art name={c.id} className="city-card-art" /><div><h2>{c.name}</h2><p className="muted">{notes[i]}</p><span className="friend"><Face who={c.face} name={c.friend} /> {t('Meet', 'Meet')} {c.friend}</span></div></button>)}</div>
+}
+function Traits({ player, set, t }: SetupProps) {
+  return <fieldset><legend>{t('Choose a trait', 'Choose your trait')}</legend><div className="grid grid-cols-2 lg:grid-cols-3 gap-2">{traits.map(trait => <button type="button" className="choice home-trait" key={trait.id} aria-pressed={player.trait === trait.id} onClick={() => set({ ...player, trait: player.trait === trait.id ? undefined : trait.id })}><strong>{trait.name}</strong><span className="muted">{t(trait.en, trait.pg)}</span></button>)}</div></fieldset>
+}
+function Creator({ player, set, t, next }: SetupProps & { next: () => void }) {
   return <><PageTitle kicker="01 / PLAN" title={t('Create your character', 'Set yourself up')} subtitle={t('Fresh out of school. The world is waiting.', 'School don finish. The world dey wait.')} /><div className="interior-grid">
     <form className="panel feature-panel" onSubmit={e => { e.preventDefault(); if (player.name.trim()) next() }}>
-      <label className="field">{t('Your name', 'Your name')}<input value={player.name} onChange={e => set({ ...player, name: e.target.value })} required maxLength={24} /></label>
-      <fieldset><legend>{t('Skin tone', 'Skin colour')}</legend><div className="flex gap-2 flex-wrap">{skins.map((c, i) => <button key={c} type="button" className="swatch" aria-label={`Skin tone ${i + 1}`} aria-pressed={player.skin === i} style={{ background: c }} onClick={() => set({ ...player, skin: i })} />)}</div></fieldset>
-      <fieldset><legend>{t('Hairstyle', 'Hair style')}</legend><div className="flex gap-2 flex-wrap">{hairs.map((h, i) => <button type="button" key={h} className="button plain" aria-pressed={player.hair === i} onClick={() => set({ ...player, hair: i })}>{h}</button>)}</div></fieldset>
-      <fieldset><legend>{t('Outfit colour', 'Cloth colour')}</legend><div className="flex gap-2 flex-wrap">{outfits.map((c, i) => <button key={c} type="button" className="swatch" aria-label={`Outfit colour ${i + 1}`} aria-pressed={player.outfit === i} style={{ background: c }} onClick={() => set({ ...player, outfit: i })} />)}</div></fieldset>
+      <Appearance player={player} set={set} t={t} />
+      <Traits player={player} set={set} t={t} />
       <label className="field">{t('Your starting mindset', 'Wetin dey your mind?')}<select value={player.path} onChange={e => set({ ...player, path: +e.target.value })}>{paths.map((p, i) => <option key={p} value={i}>{t(p, ['I never decide', 'I wan build here', 'My passport ready'][i])}</option>)}</select></label>
       <button className="button primary" disabled={!player.name.trim()}>{t('Choose a city', 'Pick your city')} <Icon name="arrow" size={17} /></button>
     </form>
@@ -214,15 +235,33 @@ function Creator({ player, set, t, next }: { player: Player; set: (p: Player) =>
 }
 function CityPick({ player, set, t, start, back }: { player: Player; set: (p: Player) => void; t: Translate; start: () => void; back: () => void }) {
   return <><PageTitle kicker="01 / PLAN" title={t('Where’s home?', 'Where be home?')} subtitle={t('Four cities, four very different starts. Northland comes later.', 'Four cities, four different starts. Northland go come later.')} />
-    <div className="city-grid">{cities.slice(0, 4).map((c, i) => <button key={c.id} className="panel city-card" aria-pressed={player.city === i} onClick={() => set({ ...player, city: i })}><Art name={c.id} className="city-card-art" /><div><h2>{c.name}</h2><p className="muted">{c.detail}</p><span className="friend"><Face who={c.face} name={c.friend} /> {t('Meet', 'Meet')} {c.friend}</span></div></button>)}</div>
+    <CityCards player={player} set={set} t={t} />
     <div className="flex flex-wrap gap-3 mt-5"><Btn onClick={back}><Icon name="left" size={17} /> {t('Edit character', 'Change your look')}</Btn><Btn kind="primary" onClick={start}>{t('Start in', 'Start for')} {cities[player.city].name} <Icon name="arrow" size={17} /></Btn></div>
   </>
 }
-function Home({ t, game, demo, play, resume }: { t: Translate; game: Game; demo: boolean; play: () => void; resume: () => void }) {
+function Home({ t, player, set, game, demo, start, resume, go, share, live }: SetupProps & { game: Game; demo: boolean; start: () => void; resume: () => void; go: (v: View) => void; share: () => void; live: boolean }) {
   const [index, setIndex] = useState(0)
+  const setup = useRef<HTMLFormElement>(null)
+  const day = dailyNumber(), challenge = dailyEvent(day)
+  const answered = readStore<number | null>(`daily-${day}`, null) !== null
   return <><PageTitle kicker="THE NAIJA LIFE SIM" title="Japa or Stay" subtitle={t('Two years. Two roads. One life that’s yours to live.', 'Two years. Two roads. Na your life to live.')} />
-    <Scene city={index} className="home-scene"><div className="scene-content"><span className="scene-badge"><Icon name="pin" size={15} /> {cities[index].name} <span>·</span> {cities[index].weather}</span><h2>{t('Leave or build at home?', 'You go japa or you go stay?')}</h2><p>{cities[index].detail}</p><div className="flex flex-wrap gap-2 mt-5"><Btn kind="primary" onClick={play}>{t('Start a new life', 'Start new life')} <Icon name="arrow" size={17} /></Btn><Btn kind="glass" onClick={resume}>{demo ? t('Play the demo', 'Try the demo') : t('Continue your life', 'Continue your life')} · W{game.week}</Btn></div></div></Scene>
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-3 mb-4">
+      {live ? <a className="button primary" href={`${import.meta.env.BASE_URL}japa-or-stay.html#arena`}><Icon name="trophy" size={18} /> {t('Multiplayer Arena', 'Multiplayer Arena')}</a> : <Btn kind="primary" onClick={() => go('arena')}><Icon name="trophy" size={18} /> {t('Multiplayer Arena', 'Multiplayer Arena')}</Btn>}
+      <Btn onClick={() => go('daily')}><Icon name="flame" size={17} /> Daily Wahala</Btn>
+      <Btn onClick={() => go('help')}><Icon name="help" size={17} /> {t('How to play', 'How to play')}</Btn>
+      <Btn onClick={share}><Icon name="share" size={16} /> {t('Share', 'Share')}</Btn>
+    </div>
+    <Scene city={index} className="home-scene"><div className="scene-content"><span className="scene-badge"><Icon name="pin" size={15} /> {cities[index].name} <span>·</span> {cities[index].weather}</span><h2>{t('Leave or build at home?', 'You go japa or you go stay?')}</h2><p>{cities[index].detail}</p><div className="flex flex-wrap gap-2 mt-5"><Btn kind="primary" onClick={() => { setup.current?.scrollIntoView({ block: 'start' }); setup.current?.focus({ preventScroll: true }) }}>{t('Start a new life', 'Start new life')} <Icon name="arrow" size={17} /></Btn><Btn kind="glass" onClick={resume}>{demo ? t('Play the demo', 'Try the demo') : t('Continue your life', 'Continue your life')} · W{game.week}</Btn></div></div></Scene>
     <div className="carousel"><button className="icon-button" aria-label="Previous skyline" onClick={() => setIndex(i => (i + 4) % 5)}><Icon name="left" /></button><div>{cities.map((c, i) => <button key={c.id} className="button plain" aria-pressed={index === i} onClick={() => setIndex(i)}>{c.name}</button>)}</div><button className="icon-button" aria-label="Next skyline" onClick={() => setIndex(i => (i + 1) % 5)}><Icon name="chevron" /></button></div>
+    <section className="panel feature-panel home-daily mt-5 sm:flex-row sm:justify-between sm:items-center"><div><p className="eyebrow gold">{t('DAILY NAIJA WAHALA', 'DAILY NAIJA WAHALA')}</p><h2 className="mt-1.5">{t(challenge.title, challenge.pg)}</h2><p className="muted mt-1">{t('One dilemma, one choice. Same for everybody today.', 'One wahala, one choice. Same one for everybody today.')}</p></div><Btn kind="primary" onClick={() => go('daily')}>{answered ? t('See today’s result', 'See today result') : t('Face today’s wahala', 'Face today wahala')} <Icon name="arrow" size={16} /></Btn></section>
+    <form ref={setup} tabIndex={-1} className="panel feature-panel mt-4 scroll-mt-4" onSubmit={e => { e.preventDefault(); start() }} aria-labelledby="homepage-setup">
+      <div><p className="eyebrow gold">{t('START YOUR LIFE', 'START YOUR LIFE')}</p><h2 id="homepage-setup" className="text-3xl mt-1.5">{t('A fresh graduate. Two years. One question.', 'Fresh graduate. Two years. One question.')}</h2><p className="muted mt-2">{t('Your degree is ready, NEPA has taken light, and your cousin in Northland says “come.” Set up your life and see what happens next.', 'Your degree don ready, NEPA don take light, and your cousin for Northland say “come.” Set your life up make we see wetin go happen.')}</p></div>
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"><div className="grid gap-4 min-w-0"><Appearance player={player} set={set} t={t} /></div><Scene city={player.city} player={player} className="home-look-scene"><div className="scene-content"><span className="scene-badge">{t('YOUR LOOK', 'YOUR LOOK')}</span><h2>{player.name || t('New graduate', 'New graduate')}</h2></div></Scene></div>
+      <fieldset><legend>{t('Home city', 'Home city')}</legend><CityCards player={player} set={set} t={t} /></fieldset>
+      <Traits player={player} set={set} t={t} />
+      <label className="field max-w-sm">{t('Your starting mindset', 'Wetin dey your mind?')}<select value={player.path} onChange={e => set({ ...player, path: +e.target.value })}>{paths.map((p, i) => <option key={p} value={i}>{t(p, ['I never decide', 'I wan build here', 'My passport ready'][i])}</option>)}</select></label>
+      <div className="grid gap-3 sm:flex sm:flex-wrap"><button className="button primary" disabled={!player.name.trim()}>{t('Start my life', 'Start my life')} <Icon name="arrow" size={17} /></button><Btn onClick={share}><Icon name="share" size={17} /> {t('Share Japa or Stay with a friend', 'Share Japa or Stay with your padi')}</Btn></div>
+    </form>
   </>
 }
 function ClockView({ game, t, pay, go }: { game: Game; t: Translate; pay: () => void; go: () => void }) {
@@ -237,7 +276,7 @@ function Daily({ game, t }: { game: Game; t: Translate }) {
   const [now, setNow] = useState(() => new Date())
   const day = dailyNumber(now), key = `daily-${day}`, [answer, setAnswer] = useState<{ day: number; value: number } | null>(null)
   useEffect(() => { const timer = window.setInterval(() => setNow(new Date()), 30000); return () => clearInterval(timer) }, [])
-  const event = Object.values(events)[day % Object.keys(events).length]
+  const event = dailyEvent(day)
   const pick = answer?.day === day ? answer.value : readStore<number | null>(key, null)
   const hours = Math.ceil(((day + 1) * 86400000 - now.getTime()) / 3600000)
   return <><PageTitle kicker="DAILY WAHALA" title={t('Daily Challenge', 'Daily Challenge')} subtitle={t('A fresh dilemma every day. Your main life stays untouched.', 'New wahala every day. E no go touch your main game.')} />
@@ -247,9 +286,8 @@ function Daily({ game, t }: { game: Game; t: Translate }) {
   </>
 }
 const arenaFaces = [{ name: 'Bisi', face: 1, cash: 1450000, stats: [64, 84, 63, 58, 68] }, { name: 'Musa', face: 2, cash: 1155000, stats: [83, 74, 87, 69, 51] }, { name: 'Amaka', face: 3, cash: 972000, stats: [71, 81, 72, 79, 92] }]
-function Arena({ game, t, notify, share }: { game: Game; t: Translate; notify: (s: string) => void; share: (text: string) => Promise<void> }) {
-  const [mode, setMode] = useState('lobby'), [metric, setMetric] = useState(-1), [live, setLive] = useState(false)
-  useEffect(() => { const abort = new AbortController(); fetch('/api/health', { signal: abort.signal, cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => setLive(d?.ok === true)).catch(() => {}); return () => abort.abort() }, [])
+function Arena({ game, t, notify, share, live }: { game: Game; t: Translate; notify: (s: string) => void; share: (text: string) => Promise<void>; live: boolean }) {
+  const [mode, setMode] = useState('lobby'), [metric, setMetric] = useState(-1)
   const participants = [{ name: game.player.name, face: 0, cash: game.cash - game.debt, stats: game.stats }, ...arenaFaces]
   const value = (p: typeof participants[number], i = metric) => i < 0 ? p.cash : p.stats[i]
   const ranked = [...participants].sort((a, b) => value(b) - value(a))
@@ -322,6 +360,7 @@ function App() {
   const [pg, setPg] = useState(() => readStore('pidgin', false))
   const [light, setLight] = useState(() => readStore('light', false))
   const [sound, setSound] = useState(() => readStore('sound', false))
+  const [liveArena, setLiveArena] = useState(false)
   const [draft, setDraft] = useState<Player>(defaultPlayer)
   const [menu, setMenu] = useState(false), [popup, setPopup] = useState<Popup>(() => game.event && view === 'life' ? 'event' : null)
   const [memory, setMemory] = useState<Memory | null>(null), [msg, setMsg] = useState('')
@@ -337,6 +376,11 @@ function App() {
   useEffect(() => { document.documentElement.dataset.theme = light ? 'light' : 'dark'; writeStore('light', light) }, [light])
   useEffect(() => { document.documentElement.lang = pg ? 'pcm' : 'en'; writeStore('pidgin', pg) }, [pg])
   useEffect(() => { writeStore('sound', sound) }, [sound])
+  useEffect(() => {
+    const abort = new AbortController()
+    fetch('/api/health', { signal: abort.signal, cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => setLiveArena(d?.ok === true)).catch(() => {})
+    return () => abort.abort()
+  }, [])
   useEffect(() => { if (moved.current && !popup) main.current?.focus({ preventScroll: true }) }, [view, popup])
   function notify(text: string) {
     window.clearTimeout(msgTimer.current); setMsg(text)
@@ -370,6 +414,10 @@ function App() {
     notify(i === 5 ? `${t('Visa step completed', 'Visa step don finish')}: ${t(visa[game.visa].title, visa[game.visa].pg)}` : `${t(actions[i].name, actions[i].pg)} · ${game.cash === next.cash ? `${next.blocks} ${t('blocks left', 'blocks remain')}` : `${next.cash > game.cash ? '+' : ''}${money(next.cash - game.cash)}`}`)
   }
   function begin() { setDraft(defaultPlayer); navigate('creator') }
+  function shareGame() {
+    const url = new URL(location.href); url.hash = ''
+    void shareText(url.href).then(() => notify(t('Game link ready to share.', 'Game link ready to share.'))).catch(e => { if (e?.name !== 'AbortError') notify(t('Couldn’t share the link. Copy the address from your browser.', 'Link no share. Copy the address from your browser.')) })
+  }
   function start() {
     if (!draft.name.trim()) return
     change(newGame({ ...draft, name: draft.name.trim() })); setDemo(false); setView('life'); setPopup(null); setMenu(false); window.scrollTo(0, 0)
@@ -452,14 +500,14 @@ function App() {
               </aside>
             </div>
           </>}
-          {view === 'home' && <Home t={t} game={game} demo={demo} play={begin} resume={() => navigate('life')} />}
+          {view === 'home' && <Home t={t} player={draft} set={setDraft} game={game} demo={demo} start={start} resume={() => navigate('life')} go={navigate} share={shareGame} live={liveArena} />}
           {view === 'creator' && <Creator player={draft} set={setDraft} t={t} next={() => navigate('city')} />}
           {view === 'city' && <CityPick player={draft} set={setDraft} t={t} start={start} back={() => navigate('creator')} />}
           {view === 'bank' && <Banker game={game} t={t} change={change} open={() => setPopup('flow')} notify={notify} />}
           {view === 'embassy' && <Embassy game={game} t={t} act={() => act(5)} />}
           {view === 'clock' && <ClockView game={game} t={t} go={() => navigate('life')} pay={() => { change(transaction({ ...game, rentDue: Math.max(game.rentDue, game.week) + 13 }, -85000, 'Rent')); feedback(true); notify(t('Rent paid. Breathe easy.', 'Rent don pay. Rest your mind.')) }} />}
           {view === 'daily' && <Daily game={game} t={t} />}
-          {view === 'arena' && <Arena game={game} t={t} notify={notify} share={shareText} />}
+          {view === 'arena' && <Arena game={game} t={t} notify={notify} share={shareText} live={liveArena} />}
           {view === 'help' && <Help t={t} start={begin} />}
           {view === 'settle' && <Settlement game={game} t={t} decide={decide} returnToLife={() => navigate('life')} fast={demo ? fastForward : undefined} />}
           {view === 'end' && game.ending && <End game={game} t={t} fresh={begin} share={shareText} notify={notify} />}

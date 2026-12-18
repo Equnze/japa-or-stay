@@ -19,6 +19,22 @@ test('actions spend time and affect the shared ledger; Enugu gets a hustle bonus
   assert.equal(useAction({ ...next, blocks: 0 }, 0).cash, next.cash)
 })
 
+test('homepage traits change actions and events in the new run', () => {
+  const player = trait => newGame({ ...defaultPlayer, trait })
+  const hustler = player('hustler')
+  assert.equal(useAction(hustler, 1).cash - hustler.cash, 40000)
+  const book = player('book')
+  assert.equal(useAction(book, 2).pull - book.pull, 4.5)
+  const family = player('family')
+  assert.equal(useAction(family, 3).stats[3] - family.stats[3], 18)
+  const talker = player('talk')
+  assert.equal(finishWeek({ ...talker, event: 'rent' }, 0).ledger[0].amount, -10000)
+  const owambe = player('owambe')
+  assert.equal(finishWeek({ ...owambe, event: 'owambe' }, 1).stats[4] - owambe.stats[4], 18)
+  const cruise = player('cruise')
+  assert.equal(finishWeek({ ...cruise, event: 'audition' }, 1).stats[4] - cruise.stats[4], 14)
+})
+
 test('visa steps consume cash and time once and stop after approval', () => {
   const start = newGame()
   let game = { ...start, cash: 500000 }

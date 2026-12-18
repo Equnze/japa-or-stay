@@ -16,7 +16,7 @@ export const sources = ['Salary', 'Hustle', 'Business', 'Rent', 'Food', 'Black t
 export type Source = typeof sources[number]
 export type Entry = { week: number; label: Source; amount: number }
 export type Scores = number[]
-export type Player = { name: string; city: number; path: number; skin: number; hair: number; outfit: number }
+export type Player = { name: string; city: number; path: number; skin: number; hair: number; outfit: number; trait?: string }
 export type Memory = { week: number; title: string; text: string }
 export type Result = { player: Player; ending: 'Stay' | 'Japa'; week: number; cash: number }
 export type Game = {
@@ -29,6 +29,14 @@ export const outfits = ['#7B8055', '#B84A2C', '#8495FF', '#D8942D', '#217A5D', '
 export const skins = ['#45281A', '#623E29', '#835235', '#A87249', '#C99362']
 export const hairs = ['Low cut', 'Afro', 'Braids', 'Cornrows', 'Kufi', 'Gele']
 export const paths = ['Keep options open', 'Build at home', 'Passport ready']
+export const traits = [
+  { id: 'hustler', name: 'Hustler', en: 'Hustles and business pay 25% more.', pg: 'Hustle and business pay 25% extra.' },
+  { id: 'book', name: 'Book Sense', en: 'Studying pulls you 50% further toward Japa.', pg: 'Reading dey push you 50% nearer to Japa.' },
+  { id: 'talk', name: 'Smooth Talker', en: 'Negotiating a rent extension costs half as much.', pg: 'If you beg for more rent time, na half price.' },
+  { id: 'family', name: 'Family First', en: 'Positive Family gains increase by 50%.', pg: 'Family bond dey grow 50% faster.' },
+  { id: 'owambe', name: 'Owambe Spirit', en: 'Parties give double Community gains.', pg: 'Party dey give you double Community points.' },
+  { id: 'cruise', name: 'Cruise Master', en: 'Auditions give 50% more Mood and Community.', pg: 'Audition dey give you 50% more Joy and Community.' },
+] as const
 export const milestones = [
   { week: 1, title: 'NYSC', text: 'The first chapter. Your service year is behind you and the road is wide open.' },
   { week: 14, title: 'First job', text: 'The first steady paycheck hits different.' },
@@ -87,10 +95,12 @@ export function transaction(game: Game, amount: number, source: Source): Game {
 export function useAction(game: Game, i: number): Game {
   const action = actions[i], step = visa[game.visa]
   if (game.blocks < action.blocks || game.phase !== 'life' || game.event || (i === 5 && (!step || game.cash < step.cost))) return game
-  const cash = i === 5 ? -step.cost : action.cash + (i === 1 && game.player.city === 2 ? 10000 : 0)
+  const { trait } = game.player
+  const base = i === 5 ? -step.cost : action.cash + (i === 1 && game.player.city === 2 ? 10000 : 0)
+  const cash = Math.round(base * (trait === 'hustler' && (i === 1 || i === 6) ? 1.25 : 1))
   return transaction({
-    ...game, blocks: game.blocks - action.blocks, stats: game.stats.map((v, j) => clamp(v + action.stat[j])),
-    pull: clamp(game.pull + action.pull), visa: game.visa + (i === 5 ? 1 : 0),
+    ...game, blocks: game.blocks - action.blocks, stats: game.stats.map((v, j) => clamp(v + action.stat[j] * (j === 3 && action.stat[j] > 0 && trait === 'family' ? 1.5 : 1))),
+    pull: clamp(game.pull + action.pull * (i === 2 && trait === 'book' ? 1.5 : 1)), visa: game.visa + (i === 5 ? 1 : 0),
     memories: i === 5 ? [{ week: game.week, title: step.title, text: step.description }, ...game.memories] : game.memories,
   }, cash, action.source)
 }
@@ -102,9 +112,14 @@ export function eventFor(g: Game) {
 export function finishWeek(game: Game, i: number): Game {
   if (!game.event) return game
   const event = events[game.event], choice = event.choices[i]
+  const { trait } = game.player
   const repayment = Math.min(game.debt, game.payment)
-  const updated = transaction(transaction(transaction(game, choice.cash, choice.source), -cities[game.player.city].cost, 'Food'), -repayment, 'Loans')
-  const stats = game.stats.map((v, j) => clamp(v + choice.stats[j] + (j === 0 ? 12 : j === 2 && game.stats[0] < 20 ? -5 : 0)))
+  const cash = choice.cash * (game.event === 'rent' && i === 0 && trait === 'talk' ? .5 : 1)
+  const updated = transaction(transaction(transaction(game, cash, choice.source), -cities[game.player.city].cost, 'Food'), -repayment, 'Loans')
+  const stats = game.stats.map((v, j) => {
+    const bonus = choice.stats[j] <= 0 ? 1 : trait === 'owambe' && game.event === 'owambe' && j === 4 ? 2 : (trait === 'family' && j === 3) || (trait === 'cruise' && game.event === 'audition' && (j === 1 || j === 4)) ? 1.5 : 1
+    return clamp(v + Math.round(choice.stats[j] * bonus) + (j === 0 ? 12 : j === 2 && game.stats[0] < 20 ? -5 : 0))
+  })
   const next = game.week === 104 ? 104 : game.week + 1
   return {
     ...updated, stats, week: next, blocks: 6, event: null, lastEvent: game.event, debt: game.debt - repayment,
@@ -119,6 +134,7 @@ export function endGame(g: Game, ending: Result['ending']): Game {
   return { ...g, phase: 'end', ending, history: exists ? g.history : [...g.history, { week: g.week, cash: g.cash, stats: g.stats }] }
 }
 export const dailyNumber = (now = new Date()) => Math.floor(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 86400000)
+export const dailyEvent = (day: number) => Object.values(events)[day % Object.keys(events).length]
 export function readStore<T>(key: string, fallback: T): T {
   try { return JSON.parse(localStorage.getItem('japa-v2-' + key) || 'null') ?? fallback } catch { return fallback }
 }
