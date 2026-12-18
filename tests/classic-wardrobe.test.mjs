@@ -65,3 +65,14 @@ test('Life happens shows choice effects, then the actual outcome and journal rec
   assert.match(run('logView()'), /Harvest and giving season/)
   assert.match(run("for (let i = 0; i < 5; i++) log('Played an action'); logView()"), /Earlier entries \(2\)/)
 })
+
+test('settle-up reconciles its receipt totals and labels the next step', () => {
+  const { run } = game.loadGame()
+  const receipt = run("S = newState('Ada', 'enugu', 'hustler', AV_SKINS[2], 'custom'); S.phase = 'settle'; S.ledger = { lines: [['Pay', 20000], ['Rent', -10800], ['Food', -9000], ['Transport', -4500]], inf: .38, fxUp: false }; settleView()")
+  assert.match(receipt, /Money in<\/dt><dd[^>]*>₦20,000/)
+  assert.match(receipt, /Costs & deductions<\/dt><dd[^>]*>₦24,300/)
+  assert.match(receipt, /Net this settle-up<\/dt><dd[^>]*>[-−]₦4,300/)
+  assert.match(receipt, /Start Week 2/)
+  assert.match(run('S.week = lastWeek(); settleView()'), /See your ending/)
+  assert.match(run("S.abroad = {}; S.ledger = { lines: [['Rent', -40]], abroad: true, inf: .1, fxUp: true }; settleView()"), /Net this settle-up<\/dt><dd[^>]*>[-−]\$40/)
+})

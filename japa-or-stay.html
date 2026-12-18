@@ -356,6 +356,23 @@ a.btn { color: #1B1405; }
 .journal-week { align-self: start; text-align: center; font: 600 14px var(--font-num); background: var(--chip); border-radius: 6px; padding: 3px; }
 .life-journal summary { min-height: 44px; padding: 11px 3px; cursor: pointer; color: var(--ink); }
 .life-journal summary:focus-visible, .life-stage [tabindex="-1"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.settle-stage .phase-tabs, .settle-stage .label { font-size: 14px; }
+.settle-stage h2 { font-size: clamp(24px, 5vw, 30px); }
+.settle-receipt, .settle-market, .settle-stage .weekfx { display: grid; gap: 8px; border: 1px solid var(--line); background: var(--surface-2); border-radius: 14px; padding: 12px; }
+.settle-totals, .settle-rates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.settle-totals > div, .settle-rates > div { display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); padding: 8px; }
+.settle-totals .settle-net { grid-column: 1 / -1; border-color: color-mix(in srgb, var(--gold) 52%, var(--line)); background: color-mix(in srgb, var(--gold) 7%, var(--surface-2)); }
+.settle-stage dt { font-size: 14px; color: var(--muted); }
+.settle-stage dd { margin: 0; font: 600 16px var(--font-num); overflow-wrap: anywhere; }
+.settle-stage .settle-net dd { font-size: clamp(23px, 6vw, 31px); }
+.settle-stage .ledger { table-layout: fixed; font-size: 14px; }
+.settle-stage .ledger caption { text-align: left; font-weight: 700; padding-block: 5px; }
+.settle-stage .ledger th { text-align: left; font-weight: 500; padding: 7px 8px 7px 0; border-bottom: 1px dashed var(--line); overflow-wrap: anywhere; }
+.settle-stage .ledger td { width: 42%; overflow-wrap: anywhere; }
+.settle-stage .ledger tr:last-child > * { border-bottom: 0; }
+.settle-stage .weekfx .fxc, .settle-market p { font-size: 14px; }
+.settle-market p { color: var(--muted); margin: 0; }
+.settle-stage .btn { min-height: 44px; }
 .weekly-board { gap: 14px; }
 .weekly-hero { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; color: #f7f3e8; background: #10221a; }
 .weekly-hero > .scene, .weekly-skyline { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
@@ -2741,16 +2758,35 @@ function lifeView() {
     </div>${body}</section>`;
 }
 function settleView() {
-  const L = S.ledger; const net = L.lines.reduce((a, [, v]) => a + v, 0);
-  return `<section class="panel">${tabs('settle')}
-    <h2>${t('settleTitle')}</h2>
-    <table class="ledger">${L.lines.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '+' : ''}${cur(v)}</td></tr>`).join('')}
-      <tr class="total"><td>Net this settle-up</td><td class="${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${cur(net)}</td></tr></table>
+  const L = S.ledger, pg = LANG === 'pg';
+  const incoming = L.lines.reduce((sum, [, v]) => sum + Math.max(0, v), 0);
+  const outgoing = L.lines.reduce((sum, [, v]) => sum + Math.max(0, -v), 0);
+  const net = incoming - outgoing;
+  const signed = v => `${v > 0 ? '+' : ''}${cur(v)}`;
+  const tone = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+  const marketNote = L.abroad
+    ? (pg ? 'Na this rate dem use change dollars to naira for money wey you send home.' : 'This rate tells you how much naira each dollar you send home is worth.')
+    : S.build ? (pg ? 'Shop prices and the cost to run am dey rise together.' : 'Shop prices rise with inflation, but so do your costs.')
+      : S.job ? (pg ? 'Prices fit rise, but your salary no dey rise with dem.' : 'Your salary does not rise with inflation.') : '';
+  return `<section class="panel settle-stage" aria-labelledby="settle-week-title">${tabs('settle')}
+    <div><span class="label">${t('week')} ${S.week} · ${month()}</span><h2 id="settle-week-title">${t('settleTitle')}</h2></div>
+    <div class="settle-receipt">
+      <dl class="settle-totals">
+        <div class="settle-net"><dt>${pg ? 'Balance for this settle-up' : 'Net this settle-up'}</dt><dd class="${tone(net)}">${signed(net)}</dd></div>
+        <div><dt>${pg ? 'Money wey enter' : 'Money in'}</dt><dd class="${tone(incoming)}">${cur(incoming)}</dd></div>
+        <div><dt>${pg ? 'Wetin comot' : 'Costs & deductions'}</dt><dd class="${tone(-outgoing)}">${cur(outgoing)}</dd></div>
+      </dl>
+      ${L.lines.length ? `<table class="ledger"><caption>${pg ? 'How e take go' : 'Receipt breakdown'}</caption><tbody>${L.lines.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td class="${tone(v)}">${signed(v)}</td></tr>`).join('')}</tbody></table>`
+        : `<p>${pg ? 'Nothing enter or comot for this settle-up.' : 'No transactions in this settle-up.'}</p>`}
+    </div>
     ${S.settleFx && S.settleFx.length ? `<div class="weekfx"><span class="label">${t('alsoWeek')}</span>${chipsHtml(S.settleFx)}</div>` : ''}
-    <div class="note">${L.abroad
-      ? `Northland prices crept up about 0.1%. The dollar is now ₦${Math.round(S.fx).toLocaleString('en-NG')}, so every $100 you send home is worth ${naira(100 * S.fx)}.`
-      : `Prices rose ${L.inf.toFixed(2)}% this week. The dollar went ${L.fxUp ? 'up' : 'down'} to ₦${Math.round(S.fx).toLocaleString('en-NG')}. ${S.build ? 'Your shop prices rise with inflation, but so do your costs.' : S.job ? 'Your salary does not rise with inflation.' : 'Everything costs a little more each week.'}`}</div>
-    <button class="btn" data-act="nextweek">${t('cont')}</button></section>`;
+    <div class="settle-market"><strong>${pg ? 'Wetin change for market' : 'Market update'}</strong>
+      <dl class="settle-rates">
+        <div><dt>${L.abroad ? (pg ? 'Northland prices' : 'Northland inflation') : (pg ? 'Price increase' : 'Weekly inflation')}</dt><dd>${L.inf > 0 ? '+' : ''}${L.inf.toFixed(2)}%</dd></div>
+        <div><dt>${pg ? 'Naira for $1' : 'Naira per US dollar'}</dt><dd>${naira(S.fx)} <span aria-label="${L.fxUp ? 'up' : 'down'}">${L.fxUp ? '↑' : '↓'}</span></dd></div>
+      </dl>${marketNote ? `<p>${marketNote}</p>` : ''}
+    </div>
+    <button class="btn" data-act="nextweek">${S.week < lastWeek() ? `${pg ? 'Enter Week' : 'Start Week'} ${S.week + 1}` : (pg ? 'See how e end' : 'See your ending')} <span aria-hidden="true">→</span></button></section>`;
 }
 
 // ---------- Share my life: a picture of the life card, ready for WhatsApp, Instagram and X ----------
